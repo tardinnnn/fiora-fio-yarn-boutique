@@ -70,14 +70,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase
       .from("store_settings")
-      .select("free_shipping_threshold, origin_cep, agenda_open, promo_banner, whatsapp")
+      .select("free_shipping_threshold, agenda_open, promo_banner, whatsapp")
       .eq("id", 1)
       .maybeSingle()
       .then(({ data }) => {
         if (data) {
           setSettings({
             free_shipping_threshold: Number(data.free_shipping_threshold ?? 250),
-            origin_cep: data.origin_cep ?? "01001000",
+            origin_cep: DEFAULT_SETTINGS.origin_cep,
             agenda_open: Boolean(data.agenda_open),
             promo_banner: data.promo_banner ?? "",
             whatsapp: data.whatsapp ?? "5511999999999",
