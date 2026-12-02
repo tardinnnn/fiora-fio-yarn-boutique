@@ -59,10 +59,10 @@ function StaticHero() {
         width={1792}
         height={1008}
       />
-      <div className="absolute inset-0 bg-linear-to-b from-chocolate/55 via-chocolate/35 to-cream" />
+      <div className="absolute inset-0 bg-linear-to-b novelo-static-wash" />
       <div className="relative px-4 py-24">
-        <h1 className="font-script text-7xl font-bold text-cream drop-shadow-lg md:text-9xl">Fiora Fio</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg font-semibold text-cream drop-shadow md:text-xl">{SUBTITLE}</p>
+        <h1 className="font-script text-7xl font-bold text-intro-ink drop-shadow-lg md:text-9xl">Fiora Fio</h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg font-semibold text-intro-ink drop-shadow md:text-xl">{SUBTITLE}</p>
         <div className="mt-8">
           <HeroButtons />
         </div>
@@ -77,6 +77,7 @@ function Letters({ text }: { text: string }) {
       {Array.from(text).map((ch, i) => (
         <span key={i} className="inline-block will-change-transform" style={{ opacity: 0 }}>
           {ch === " " ? "\u00a0" : ch}
+          {ch === " " && <wbr />}
         </span>
       ))}
     </>
@@ -113,6 +114,9 @@ export function NoveloHero() {
   // header hidden during acts 1-4 (only while the 3D intro runs)
   useEffect(() => {
     if (mode !== "3d") return;
+    if (import.meta.env.DEV) {
+      (window as unknown as { __novelo: typeof introState }).__novelo = introState;
+    }
     const root = document.documentElement;
     root.dataset["intro"] = "hidden";
     return () => {
@@ -175,7 +179,7 @@ export function NoveloHero() {
         el.style.visibility = active ? "visible" : "hidden";
         if (!active) return;
         el.style.opacity = String(beatFade(lp));
-        el.style.color = p > 0.63 ? "var(--chocolate)" : "var(--cream)";
+        el.style.color = "var(--intro-ink)";
         const kids = el.children;
         for (let i = 0; i < kids.length; i++) {
           const k = kids[i] as HTMLElement;
@@ -256,7 +260,7 @@ export function NoveloHero() {
       style={{ height: mobile ? "300vh" : "500vh" }}
     >
       <div
-        className="sticky top-0 h-svh w-full overflow-hidden bg-[#1A0F0E]"
+        className="novelo-stage sticky top-0 h-svh w-full overflow-hidden"
         data-scene-ready={ready ? "true" : undefined}
       >
         {mode === "3d" && (
@@ -276,8 +280,8 @@ export function NoveloHero() {
               beatRefs.current[i] = el;
             }}
             aria-hidden="true"
-            className="font-display pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-[11vw] leading-none md:text-[8vw]"
-            style={{ visibility: "hidden", textShadow: "0 6px 30px rgba(26,15,14,.45)" }}
+            className="font-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center novelo-beat leading-tight text-intro-ink"
+            style={{ visibility: "hidden" }}
           >
             <Letters text={b.text} />
           </div>
@@ -302,7 +306,7 @@ export function NoveloHero() {
                 fontWeight: 700,
                 fill: "var(--terracotta)",
                 fillOpacity: 0,
-                stroke: "#F29BB0",
+                stroke: "var(--yarn-pink)",
                 strokeWidth: 3,
                 strokeDasharray: LOGO_DASH,
                 strokeDashoffset: LOGO_DASH,
@@ -323,7 +327,7 @@ export function NoveloHero() {
         </p>
 
         {/* Act 5: stitched cream band rises */}
-        <div ref={bandRef} className="absolute inset-0 bg-cream" style={{ transform: "translateY(102%)" }}>
+        <div ref={bandRef} className="novelo-paper absolute inset-0" style={{ transform: "translateY(102%)" }}>
           <div className="stitch-line absolute inset-x-0 top-3 h-0" aria-hidden="true" />
           <div ref={bandInnerRef} className="flex h-full flex-col items-center justify-center px-4 text-center" style={{ opacity: 0 }}>
             <p className="font-script text-6xl font-bold text-terracotta md:text-8xl">Fiora Fio</p>
@@ -335,51 +339,52 @@ export function NoveloHero() {
         </div>
 
         {/* Scroll cue */}
-        <div ref={cueRef} className="pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 text-cream/90">
+        <div ref={cueRef} className="pointer-events-none absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 text-intro-ink">
           <svg width="34" height="70" viewBox="0 0 34 70" aria-hidden="true">
-            <circle cx="17" cy="15" r="12" fill="#F29BB0" />
-            <path d="M8 9 Q17 15 26 9 M7 16 Q17 23 27 16 M9 22 Q17 27 25 22" stroke="#A8423A" strokeWidth="1.4" fill="none" opacity=".6" />
-            <path className="yarn-unroll" d="M17 27 C 10 38, 24 46, 17 58 C 13 64, 19 66, 17 70" stroke="#F29BB0" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <circle cx="17" cy="15" r="12" fill="var(--yarn-pink)" />
+            <path d="M8 9 Q17 15 26 9 M7 16 Q17 23 27 16 M9 22 Q17 27 25 22" stroke="var(--intro-ink)" strokeWidth="1.4" fill="none" opacity=".6" />
+            <path className="yarn-unroll" d="M17 27 C 10 38, 24 46, 17 58 C 13 64, 19 66, 17 70" stroke="var(--yarn-pink)" strokeWidth="2.2" fill="none" strokeLinecap="round" />
           </svg>
           <span className="text-xs font-bold tracking-wide">role para entrar</span>
         </div>
 
-        <button
+        <Button
           ref={skipRef}
           type="button"
           onClick={skip}
-          className="absolute bottom-6 right-24 z-10 inline-flex items-center gap-1 rounded-full border border-cream/30 bg-black/20 px-4 py-2 text-xs font-bold text-cream/90 backdrop-blur-sm transition-colors hover:bg-black/35"
+          variant="outline"
+          className="absolute bottom-6 right-24 z-10 gap-1 rounded-full border-intro-ink/20 bg-intro-paper/90 px-4 py-2 text-xs font-bold text-intro-ink hover:bg-intro-paper md:right-24"
         >
           Pular intro <ArrowDown className="h-3.5 w-3.5" />
-        </button>
+        </Button>
 
         {/* Preloader */}
         {!preloaderGone && (
           <div
             ref={preRef}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#1A0F0E] text-cream transition-opacity duration-700"
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 novelo-paper text-intro-ink transition-opacity duration-700"
             style={{ opacity: ready ? 0 : 1 }}
             role="status"
             aria-label="Carregando"
           >
             <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
-              <circle cx="48" cy="48" r="26" fill="none" stroke="#5A2420" strokeWidth="3" />
+              <circle cx="48" cy="48" r="26" fill="none" stroke="var(--yarn-lilac)" strokeWidth="3" />
               <circle
                 ref={windRef}
                 cx="48"
                 cy="48"
                 r="26"
                 fill="none"
-                stroke="#F29BB0"
+                stroke="var(--yarn-pink)"
                 strokeWidth="9"
                 strokeLinecap="round"
                 strokeDasharray="6 4"
                 style={{ strokeDasharray: 260, strokeDashoffset: 260, transform: "rotate(-90deg)", transformOrigin: "center" }}
               />
-              <path d="M74 48 C 84 60, 70 70, 90 84" stroke="#F29BB0" strokeWidth="2" fill="none" strokeLinecap="round" />
+              <path d="M74 48 C 84 60, 70 70, 90 84" stroke="var(--yarn-pink)" strokeWidth="2" fill="none" strokeLinecap="round" />
             </svg>
             <span ref={pctRef} className="font-display text-2xl">0%</span>
-            <span className="text-xs font-semibold text-cream/70">enrolando o novelo…</span>
+            <span className="text-xs font-semibold text-intro-ink/70">enrolando o novelo…</span>
           </div>
         )}
       </div>

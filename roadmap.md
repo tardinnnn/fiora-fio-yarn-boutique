@@ -9,3 +9,5 @@
 - [ ] Botão desativado + aviso "Encomendas fechadas no momento" com agenda fechada
 - [ ] Redesign cinematográfico "Ponto por ponto"
 - [x] Abertura 3D "Dentro do Novelo" (prompt-8)
+
+- [x] Visual cartoon pastel da abertura (prompt-10), preservando roteiro e loja

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/cuidados")({
-  head: () => ({ meta: [{ title: "Cuidados com a peça — Fiora Fio" }, { name: "description", content: "Cuidados com a peça na Fiora Fio, crochê feito à mão." }] }),
+  head: () => ({ meta: [{ title: "Cuidados com a peça — Fiora Fio" }, { name: "description", content: "Cuidados com a peça na Fiora Fio, crochê feito à mão." }, { property: "og:title", content: "Cuidados com a peça — Fiora Fio" }, { property: "og:description", content: "Cuidados com a peça na Fiora Fio, crochê feito à mão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Page,
 });
 

@@ -20,6 +20,8 @@ export const Route = createFileRoute("/")({
         name: "description",
         content: "Loja artesanal de crochê por Ana Beatriz: amigurumis de Pokémon, animes, games, bolsas e presentes feitos à mão com carinho.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "Fiora Fio — Amigurumis e Crochê Geek" },
       {
         property: "og:description",

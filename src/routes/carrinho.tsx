@@ -16,7 +16,7 @@ export const Route = createFileRoute("/carrinho")({
   head: () => ({
     meta: [
       { title: "Cestinha — Fiora Fio" },
-      { name: "description", content: "Revise sua cestinha e finalize o pedido pelo WhatsApp." },
+      { name: "description", content: "Revise sua cestinha e finalize o pedido pelo WhatsApp." }, { property: "og:title", content: "Cestinha — Fiora Fio" }, { property: "og:description", content: "Revise sua cestinha e finalize o pedido pelo WhatsApp." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CarrinhoPage,

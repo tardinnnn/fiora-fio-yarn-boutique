@@ -49,50 +49,23 @@ export function railT(p: number): number {
   return lerp(0.86, 0.835, smoothstep(0.7, 0.9, v));
 }
 
-/** Fog/background stops: warm dark -> deep terracotta -> luminous cream. */
-export const FOG_STOPS: [number, string][] = [
-  [0, "#1A0F0E"],
-  [0.15, "#1A0F0E"],
-  [0.45, "#5A2420"],
-  [0.6, "#5A2420"],
-  [0.66, "#F4ECE1"],
-  [1, "#F4ECE1"],
-];
-
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+/** Shared illustration budgets and motion limits (no renderer dependencies). */
+export const TUNNEL_COUNT = 56;
+export const MAGIC_COUNT = 200;
+export const MAX_ROLL_DEGREES = 4;
+export const SPRING_STIFFNESS = 32;
+export const SPRING_DAMPING = 7;
+/** Smooth transition between the four pastel skies; colors come from CSS tokens. */
+export function skyAt(p: number) {
+  if (p < 0.19) return { from: 0, to: 1, mix: smoothstep(0.11, 0.19, p) };
+  if (p < 0.49) return { from: 1, to: 2, mix: smoothstep(0.40, 0.49, p) };
+  return { from: 2, to: 3, mix: smoothstep(0.57, 0.66, p) };
 }
-
-/** Fog colour at progress p as [r, g, b] in 0..1. */
-export function fogColorAt(p: number): [number, number, number] {
-  const v = clamp01(p);
-  for (let i = 1; i < FOG_STOPS.length; i++) {
-    const [p1, c1] = FOG_STOPS[i]!;
-    const [p0, c0] = FOG_STOPS[i - 1]!;
-    if (v <= p1) {
-      const t = p1 === p0 ? 1 : (v - p0) / (p1 - p0);
-      const a = hexToRgb(c0);
-      const b = hexToRgb(c1);
-      return [lerp(a[0], b[0], t) / 255, lerp(a[1], b[1], t) / 255, lerp(a[2], b[2], t) / 255];
-    }
-  }
-  const last = hexToRgb(FOG_STOPS[FOG_STOPS.length - 1]![1]);
-  return [last[0] / 255, last[1] / 255, last[2] / 255];
-}
-
-export const BLOOM_BASE = 0.6;
-export const BLOOM_PEAK = 1.5;
-/** Bloom flashes to its peak for an instant when the camera crosses the loop. */
-export function bloomAt(p: number): number {
-  const d = Math.abs(clamp01(p) - CROSS_P);
-  const flash = Math.max(0, 1 - d / 0.035);
-  return lerp(BLOOM_BASE, BLOOM_PEAK, flash * flash * (3 - 2 * flash));
-}
-
-/** Fog density: thick in the dark, thinner in the cream light. */
-export function fogDensityAt(p: number): number {
-  return lerp(0.085, 0.035, smoothstep(0.55, 0.7, p));
+/** Stable, gently underdamped cursor response. */
+export function springStep(value: number, velocity: number, target: number, delta: number) {
+  const dt = Math.min(delta, 0.05);
+  const nextVelocity = velocity + ((target - value) * SPRING_STIFFNESS - velocity * SPRING_DAMPING) * dt;
+  return { value: value + nextVelocity * dt, velocity: nextVelocity };
 }
 
 /** 0 = flat crochet mesh, 1 = round amigurumi. */

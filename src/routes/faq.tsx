@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({ meta: [{ title: "Perguntas frequentes — Fiora Fio" }, { name: "description", content: "Perguntas frequentes na Fiora Fio, crochê feito à mão." }] }),
+  head: () => ({ meta: [{ title: "Perguntas frequentes — Fiora Fio" }, { name: "description", content: "Perguntas frequentes na Fiora Fio, crochê feito à mão." }, { property: "og:title", content: "Perguntas frequentes — Fiora Fio" }, { property: "og:description", content: "Perguntas frequentes na Fiora Fio, crochê feito à mão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Page,
 });
 

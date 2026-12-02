@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Painel administrativo — Fiora Fio" }, { name: "description", content: "Painel administrativo na Fiora Fio, crochê feito à mão." }] }),
+  head: () => ({ meta: [{ title: "Painel administrativo — Fiora Fio" }, { name: "description", content: "Painel administrativo na Fiora Fio, crochê feito à mão." }, { property: "og:title", content: "Painel administrativo — Fiora Fio" }, { property: "og:description", content: "Painel administrativo na Fiora Fio, crochê feito à mão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Page,
 });
 

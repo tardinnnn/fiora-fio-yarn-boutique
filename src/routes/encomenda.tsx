@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/encomenda")({
-  head: () => ({ meta: [{ title: "Encomenda personalizada — Fiora Fio" }, { name: "description", content: "Encomenda personalizada na Fiora Fio, crochê feito à mão." }] }),
+  head: () => ({ meta: [{ title: "Encomenda personalizada — Fiora Fio" }, { name: "description", content: "Encomenda personalizada na Fiora Fio, crochê feito à mão." }, { property: "og:title", content: "Encomenda personalizada — Fiora Fio" }, { property: "og:description", content: "Encomenda personalizada na Fiora Fio, crochê feito à mão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Page,
 });
 

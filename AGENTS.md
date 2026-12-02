@@ -33,3 +33,6 @@ use the editor.
 - Home intro "Dentro do Novelo" lives in `src/components/novelo/`: scroll rules are pure TS in `timeline.ts` (tested in `src/test/novelo-timeline.test.ts`), per-frame state in `state.ts` (never React state), scene lazy-loaded client-only. Why: keeps the 3D tunable without touching the store pages and keeps SSR safe.
 - Intro scroll uses native sticky + damped progress instead of GSAP/Lenis. Why: same scrub effect without extra libraries hijacking scroll on store pages.
 - Header uses `html[data-intro]` (set only by the 3D intro) to float/hide during acts 1–4. Why: no layout gap above the pinned scene.
+
+- The intro's illustration colors are CSS tokens read once after hydration by `readIllustrationTheme`; toon ramps, striped yarn, linear fog and inverted hulls share the same displacement. Why: one theme source prevents the organic/dark style from returning.
+- Development checks access live scroll state through `window.__novelo` (installed in the hero effect), and wait for `[data-scene-ready="true"]`. Why: browser probes must inspect the rendered scene, not a freshly imported state copy.

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacidade")({
-  head: () => ({ meta: [{ title: "Política de privacidade — Fiora Fio" }, { name: "description", content: "Política de privacidade na Fiora Fio, crochê feito à mão." }] }),
+  head: () => ({ meta: [{ title: "Política de privacidade — Fiora Fio" }, { name: "description", content: "Política de privacidade na Fiora Fio, crochê feito à mão." }, { property: "og:title", content: "Política de privacidade — Fiora Fio" }, { property: "og:description", content: "Política de privacidade na Fiora Fio, crochê feito à mão." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Page,
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actAt, bandAt, bloomAt, CROSS_P, headerVisible, railT, RAIL_CROSS_T, fogColorAt, BLOOM_PEAK } from "@/components/novelo/timeline";
+import { actAt, bandAt, CROSS_P, headerVisible, railT, RAIL_CROSS_T, TUNNEL_COUNT, MAGIC_COUNT, MAX_ROLL_DEGREES, springStep } from "@/components/novelo/timeline";
 
 describe("roteiro Dentro do Novelo", () => {
   it("divide o scroll nos 5 atos", () => {
@@ -14,13 +14,22 @@ describe("roteiro Dentro do Novelo", () => {
     expect(railT(CROSS_P)).toBeCloseTo(RAIL_CROSS_T, 5);
     expect(railT(0.9)).toBeLessThan(railT(0.7)); // recua no ato 4
   });
-  it("bloom sobe para 1.5 ao atravessar", () => {
-    expect(bloomAt(CROSS_P)).toBeCloseTo(BLOOM_PEAK, 5);
-    expect(bloomAt(0.3)).toBeCloseTo(0.6, 5);
+  it("limita o túnel a 56 fios e as partículas a 200", () => {
+    expect(TUNNEL_COUNT).toBe(56);
+    expect(MAGIC_COUNT).toBe(200);
   });
-  it("neblina vai do escuro quente ao creme", () => {
-    expect(fogColorAt(0)[0]).toBeCloseTo(0x1a / 255, 3);
-    expect(fogColorAt(0.8)[0]).toBeCloseTo(0xf4 / 255, 3);
+  it("limita o roll da câmera a quatro graus", () => {
+    expect(MAX_ROLL_DEGREES).toBe(4);
+  });
+  it("o afastamento elástico retorna e estabiliza sem explodir", () => {
+    let value = 0, velocity = 0, peak = 0;
+    for (let i = 0; i < 180; i++) {
+      const next = springStep(value, velocity, i < 60 ? 1 : 0, 1 / 60);
+      value = next.value; velocity = next.velocity; peak = Math.max(peak, value);
+    }
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThan(1.2);
+    expect(Math.abs(value)).toBeLessThan(0.01);
   });
   it("header só aparece no ato 5 e a faixa cobre o canvas no fim", () => {
     expect(headerVisible(0.85)).toBe(false);

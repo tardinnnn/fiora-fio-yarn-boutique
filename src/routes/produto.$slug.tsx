@@ -17,7 +17,7 @@ export const Route = createFileRoute("/produto/$slug")({
   head: () => ({
     meta: [
       { title: "Produto — Fiora Fio" },
-      { name: "description", content: "Detalhes do produto artesanal de crochê da Fiora Fio." },
+      { name: "description", content: "Detalhes do produto artesanal de crochê da Fiora Fio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "Produto — Fiora Fio" },
       { property: "og:description", content: "Peça feita à mão ponto por ponto." },
     ],

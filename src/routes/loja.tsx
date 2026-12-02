@@ -17,7 +17,7 @@ export const Route = createFileRoute("/loja")({
   head: () => ({
     meta: [
       { title: "Loja — Fiora Fio" },
-      { name: "description", content: "Explore todos os amigurumis, chaveiros, bolsas e peças de crochê da Fiora Fio." },
+      { name: "description", content: "Explore todos os amigurumis, chaveiros, bolsas e peças de crochê da Fiora Fio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "Loja — Fiora Fio" },
       { property: "og:description", content: "Catálogo completo de crochê artesanal e amigurumis geek." },
     ],

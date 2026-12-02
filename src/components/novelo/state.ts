@@ -10,7 +10,3 @@ export const introState = {
   hasPointer: false,
 };
 
-// Dev-only hook for scripted checks of the scroll timeline.
-if (import.meta.env.DEV && typeof window !== "undefined") {
-  (window as unknown as { __novelo: typeof introState }).__novelo = introState;
-}
