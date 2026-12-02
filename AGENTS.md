@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Purchase flow is cart → WhatsApp: orders are saved server-side by `createWhatsappOrderFn` (prices recomputed on server, status `enviado_whatsapp`), message built in `src/lib/whatsapp.ts`. Why: no online payment; frete/Pix combined by chat.

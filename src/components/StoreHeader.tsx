@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, User, ShieldCheck, Menu, X } from "lucide-react";
+import { ShoppingBag, ShieldCheck, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "@/lib/cart-context";
@@ -61,13 +61,6 @@ export function StoreHeader() {
               Admin
             </Link>
           )}
-          <Link
-            to="/conta"
-            aria-label="Minha conta"
-            className="rounded-full p-2 text-foreground transition-colors hover:bg-secondary"
-          >
-            <User className="h-5 w-5" />
-          </Link>
           <motion.button
             key={pulseCount}
             type="button"

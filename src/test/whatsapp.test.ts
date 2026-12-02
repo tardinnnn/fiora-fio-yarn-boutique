@@ -1,0 +1,32 @@
+import { describe, it, expect } from "vitest";
+import { buildWhatsappMessage, formatOrderCode, whatsappUrl } from "@/lib/whatsapp";
+
+describe("pedido pelo WhatsApp", () => {
+  it("gera código curto FF-0042", () => {
+    expect(formatOrderCode(42)).toBe("FF-0042");
+  });
+  it("monta a mensagem no formato combinado", () => {
+    const msg = buildWhatsappMessage({
+      code: "FF-0042",
+      lines: [
+        { name: "Bolsa Lua & Estrela", variant: "Grande", quantity: 1, lineTotal: 169.9 },
+        { name: "Chaveiro Sapinho", variant: "", quantity: 2, lineTotal: 59.8 },
+      ],
+      subtotal: 229.7,
+      name: "Bia",
+      city: "Centro",
+      delivery: "Retirada",
+      notes: "",
+    });
+    expect(msg).toContain("Pedido #FF-0042");
+    expect(msg).toMatch(/• 1x Bolsa Lua & Estrela \(Grande\) — R\$\s169,90/);
+    expect(msg).toMatch(/Subtotal: R\$\s229,70/);
+  });
+  it("mostra o prazo de itens sob encomenda", () => {
+    const msg = buildWhatsappMessage({ code: "FF-0001", lines: [{ name: "Totoro", variant: "", quantity: 1, lineTotal: 10, productionDays: "5 a 7 dias úteis" }], subtotal: 10, name: "a", city: "b", delivery: "Retirada", notes: "" });
+    expect(msg).toContain("sob encomenda: 5 a 7 dias úteis");
+  });
+  it("codifica o texto no link", () => {
+    expect(whatsappUrl("+55 11 9", "Oi & tchau")).toBe("https://wa.me/55119?text=Oi%20%26%20tchau");
+  });
+});

@@ -186,6 +186,7 @@ export type Database = {
         Row: {
           access_token: string
           address: NonNullable<Json>
+          city: string
           coupon_code: string | null
           cpf: string
           created_at: string
@@ -213,11 +214,12 @@ export type Database = {
         Insert: {
           access_token?: string
           address?: NonNullable<Json>
+          city?: string
           coupon_code?: string | null
           cpf?: string
           created_at?: string
           discount?: number
-          email: string
+          email?: string
           has_custom_items?: boolean
           id?: string
           mp_payment_id?: string | null
@@ -225,7 +227,7 @@ export type Database = {
           name: string
           notes?: string
           number?: number
-          payment_method: string
+          payment_method?: string
           phone?: string
           shipping_cost?: number
           shipping_method: string
@@ -239,6 +241,7 @@ export type Database = {
         Update: {
           access_token?: string
           address?: NonNullable<Json>
+          city?: string
           coupon_code?: string | null
           cpf?: string
           created_at?: string
@@ -464,6 +467,7 @@ export type Database = {
         | "enviado"
         | "entregue"
         | "cancelado"
+        | "enviado_whatsapp"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -600,6 +604,7 @@ export const Constants = {
         "enviado",
         "entregue",
         "cancelado",
+        "enviado_whatsapp",
       ],
     },
   },

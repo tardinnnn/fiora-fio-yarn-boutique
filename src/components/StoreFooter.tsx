@@ -50,11 +50,6 @@ export function StoreFooter() {
                   Carrinho
                 </Link>
               </li>
-              <li>
-                <Link to="/conta" className="hover:text-terracotta">
-                  Minha conta & pedidos
-                </Link>
-              </li>
             </ul>
           </div>
 

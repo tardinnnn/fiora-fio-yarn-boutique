@@ -175,7 +175,7 @@ export function CartDrawer() {
                       <Link to="/carrinho">Ver carrinho</Link>
                     </Button>
                     <Button asChild onClick={() => setIsOpen(false)}>
-                      <Link to="/checkout">Finalizar compra</Link>
+                      <Link to="/carrinho">Finalizar pelo WhatsApp</Link>
                     </Button>
                   </div>
                 </div>

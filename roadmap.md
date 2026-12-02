@@ -1,7 +1,10 @@
 # Roadmap — Fiora Fio (pedido do prompt.txt, aprovado)
 - [x] Produtos e coleções de exemplo cadastrados
-- [ ] Criar páginas: /encomenda, /sobre, /cuidados, /faq, /trocas, /privacidade, /termos, /contato, /admin
-- [ ] Remover depoimentos inventados; mural de prints enviados pelo admin
+- [x] Páginas institucionais (texto provisório)
+- [ ] /encomenda com formulário que envia ao WhatsApp + imagem de referência
+- [ ] Painel /admin completo (produtos, pedidos, feedbacks, eventos, configurações)
+- [x] Depoimentos inventados removidos (mural aguarda upload no admin)
 - [ ] WhatsApp configurável no admin; polaroids nos eventos
-- [ ] Compra pelo WhatsApp (remover checkout em etapas, Mercado Pago e /conta)
+- [x] Compra pelo WhatsApp na cestinha (checkout e /conta redirecionam)
+- [ ] Botão desativado + aviso "Encomendas fechadas no momento" com agenda fechada
 - [ ] Redesign cinematográfico "Ponto por ponto"

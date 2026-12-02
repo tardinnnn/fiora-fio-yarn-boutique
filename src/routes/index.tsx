@@ -35,17 +35,12 @@ const MANIFESTO_WORDS =
 
 const STEPS = [
   { num: "01", title: "Escolha", desc: "Explore pronta entrega ou personalize sua peça." },
-  { num: "02", title: "Pague com segurança", desc: "Pix, cartão parcelado ou boleto via Mercado Pago." },
-  { num: "03", title: "Produção artesanal", desc: "Cada pontinho é feito à mão pela Ana Beatriz." },
-  { num: "04", title: "Receba em casa", desc: "Embalado com cheirinho de carinho direto pra você." },
+  { num: "02", title: "Monte sua cestinha", desc: "Junte suas peças favoritas na cestinha." },
+  { num: "03", title: "Finalize no WhatsApp", desc: "Seu pedido vai prontinho para a Ana pelo WhatsApp." },
+  { num: "04", title: "Pague via Pix e receba", desc: "Combine frete e Pix e receba com carinho." },
 ];
 
-const FEEDBACKS = [
-  { author: "Mariana S.", handle: "@mari.plays", text: "Meu Pikachu chegou tão perfeito que quase chorei!! O ponto é impecável 💛⚡" },
-  { author: "Lucas T.", handle: "@lucast_geek", text: "Comprei o kit de porta-copos de sapinho pro meu setup e todo mundo pergunta onde achei 🐸✨" },
-  { author: "Beatriz M.", handle: "@bia_otaku", text: "A bolsa lua e estrela é a coisa mais linda que já usei num evento anime 🌙💗" },
-  { author: "Camila R.", handle: "@cami.arts", text: "Atendimento super fofo, chegou embalado com bilhetinho à mão. Já quero o Totoro!" },
-];
+const FEEDBACKS: { image: string; alt: string }[] = [];
 
 const EVENTS = [
   { title: "Feira Geek de Outono", caption: "Estande cheio de Pokémons e sorrisos ⚡", rotate: "-3deg" },
@@ -293,23 +288,15 @@ function Index() {
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <h2 className="text-center font-script text-4xl font-bold text-terracotta md:text-5xl">Feedbacks &lt;3</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {FEEDBACKS.map((fb, idx) => (
-            <motion.div
-              key={fb.handle}
-              initial={reduced ? false : { opacity: 0, y: -20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.08 }}
-              className="rounded-2xl border bg-card p-5 shadow-sm"
-              style={{ transform: idx % 2 === 0 ? "rotate(-1.5deg)" : "rotate(1.5deg)" }}
-            >
-              <div className="mb-3 text-center text-xs font-bold text-blush">📌 Varal do Amor</div>
-              <p className="text-sm text-foreground">“{fb.text}”</p>
-              <p className="mt-4 text-xs font-bold text-terracotta">
-                {fb.author} <span className="font-normal text-muted-foreground">{fb.handle}</span>
-              </p>
-            </motion.div>
-          ))}
+          {FEEDBACKS.length === 0 ? (
+            <p className="col-span-full rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              Em breve, os prints reais de quem já adotou uma peça 💗
+            </p>
+          ) : (
+            FEEDBACKS.map((fb, idx) => (
+              <img key={fb.image} src={fb.image} alt={fb.alt} loading="lazy" className="rounded-2xl border bg-card p-2 shadow-sm" style={{ transform: idx % 2 === 0 ? "rotate(-1.5deg)" : "rotate(1.5deg)" }} />
+            ))
+          )}
         </div>
       </section>
 
