@@ -11,7 +11,7 @@ export function StoreHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-cream/90 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 border-b bg-cream/90 backdrop-blur-md">
       {settings.promo_banner && (
         <div className="bg-terracotta px-4 py-1.5 text-center text-xs font-semibold text-primary-foreground">
           {settings.promo_banner}

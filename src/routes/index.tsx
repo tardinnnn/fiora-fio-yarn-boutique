@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles, ArrowRight, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { CollectionItem, ProductItem } from "@/lib/fiora";
 import { formatBRL } from "@/lib/fiora";
 import { ProductCard } from "@/components/ProductCard";
+import { NoveloHero } from "@/components/novelo/NoveloHero";
+import { ThreadDivider } from "@/components/ThreadDivider";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { toast } from "sonner";
@@ -50,8 +52,6 @@ const EVENTS = [
 
 function Index() {
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const yarnPathLength = useTransform(scrollYProgress, [0, 1], [0.05, 1]);
   const { addItem } = useCart();
 
   const { data: collections = [] } = useQuery({
@@ -80,72 +80,8 @@ function Index() {
 
   return (
     <div className="relative overflow-x-clip">
-      {/* Continuous pink yarn thread stitching down the page */}
-      {!reduced && (
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none fixed left-4 top-20 z-10 hidden h-[80vh] w-10 opacity-45 lg:block"
-          viewBox="0 0 40 600"
-          fill="none"
-        >
-          <motion.path
-            d="M20 0 C 35 90, 5 180, 20 270 C 35 360, 5 450, 20 595"
-            stroke="var(--blush)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeDasharray="6 6"
-            style={{ pathLength: yarnPathLength }}
-          />
-        </svg>
-      )}
-
-      {/* 1. HERO */}
-      <section className="relative mx-auto flex min-h-[82vh] max-w-6xl flex-col items-center justify-center px-4 py-16 text-center">
-        <motion.div
-          initial={reduced ? false : { x: -120, rotate: -360, opacity: 0 }}
-          animate={{ x: 0, rotate: 0, opacity: 1 }}
-          transition={{ duration: 1.1, ease: "easeOut" }}
-          className="mb-4 text-5xl"
-        >
-          🧶
-        </motion.div>
-
-        <svg viewBox="0 0 540 120" className="mx-auto w-full max-w-xl" aria-label="Fiora Fio">
-          <motion.path
-            d="M24 92 C 130 108, 220 74, 310 92 C 390 108, 460 80, 516 90"
-            fill="none"
-            stroke="var(--blush)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            initial={reduced ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 1.3, ease: "easeInOut" }}
-          />
-          <text
-            x="270"
-            y="78"
-            textAnchor="middle"
-            className="font-script fill-terracotta text-[76px] font-bold"
-          >
-            Fiora Fio
-          </text>
-        </svg>
-
-        <p className="mt-4 max-w-xl text-lg font-medium text-foreground/85 md:text-xl">
-          Amigurumis, roupas e acessórios feitos à mão, ponto por ponto 💗✨
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Button size="lg" className="rounded-full px-8 text-base" asChild>
-            <Link to="/loja" search={{ colecao: undefined, categoria: undefined, busca: undefined }}>
-              Ver a loja <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" className="rounded-full border-terracotta/40 px-8 text-base" asChild>
-            <Link to="/encomenda">Encomenda personalizada</Link>
-          </Button>
-        </div>
-      </section>
+      {/* 1. HERO — Dentro do Novelo */}
+      <NoveloHero />
 
       {/* 2. MANIFESTO */}
       <section className="stitch-border mx-4 my-8 rounded-3xl bg-card/85 px-6 py-16 md:mx-auto md:max-w-5xl md:py-24">
@@ -165,11 +101,12 @@ function Index() {
         </p>
       </section>
 
+      <ThreadDivider />
       {/* 3. COLEÇÕES */}
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <h2 className="font-script text-4xl font-bold text-terracotta md:text-5xl">Nossas Coleções</h2>
+            <h2 className="font-display text-4xl text-terracotta md:text-6xl">Nossas Coleções</h2>
             <p className="mt-1 text-sm text-muted-foreground">Escolha seu universo favorito</p>
           </div>
           <Link
@@ -204,11 +141,12 @@ function Index() {
         </div>
       </section>
 
+      <ThreadDivider />
       {/* 4. MAIS VENDIDOS / PRONTA ENTREGA */}
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <h2 className="font-script text-4xl font-bold text-terracotta md:text-5xl">Mais Vendidos & Pronta Entrega</h2>
+            <h2 className="font-display text-4xl text-terracotta md:text-6xl">Mais Vendidos & Pronta Entrega</h2>
             <p className="mt-1 text-sm text-muted-foreground">Peças queridinhas prontas para ir pra sua casa</p>
           </div>
         </div>
@@ -239,7 +177,7 @@ function Index() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blush/20 px-3 py-1 text-xs font-bold text-blush">
               <Sparkles className="h-3.5 w-3.5" /> Edição Brilho Cósmico
             </span>
-            <h2 className="mt-4 font-script text-5xl font-bold text-cream md:text-6xl">Bolsa Lua & Estrela</h2>
+            <h2 className="mt-4 font-display text-5xl text-cream md:text-7xl">Bolsa Lua & Estrela</h2>
             <p className="mt-4 text-base text-cream/80">
               Feita em fio azul-noite profundo com estrelinhas penduradas à mão. A companheira perfeita para noites mágicas e eventos geek.
             </p>
@@ -270,9 +208,10 @@ function Index() {
         </div>
       </section>
 
+      <ThreadDivider />
       {/* 6. COMO FUNCIONA */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-script text-4xl font-bold text-terracotta md:text-5xl">Como Funciona</h2>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Como Funciona</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-4">
           {STEPS.map((s) => (
             <div key={s.num} className="stitch-border rounded-3xl bg-card p-6 text-center">
@@ -284,9 +223,10 @@ function Index() {
         </div>
       </section>
 
+      <ThreadDivider />
       {/* 7. FEEDBACKS <3 */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-script text-4xl font-bold text-terracotta md:text-5xl">Feedbacks &lt;3</h2>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Feedbacks &lt;3</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEEDBACKS.length === 0 ? (
             <p className="col-span-full rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -300,9 +240,10 @@ function Index() {
         </div>
       </section>
 
+      <ThreadDivider />
       {/* 8. EVENTOS (POLAROIDS) */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-script text-4xl font-bold text-terracotta md:text-5xl">Fiora Fio nos Eventos Geek</h2>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Fiora Fio nos Eventos Geek</h2>
         <div className="mt-10 grid gap-8 md:grid-cols-3">
           {EVENTS.map((ev) => (
             <div
@@ -322,7 +263,7 @@ function Index() {
 
       {/* 9. CTA ENCOMENDA */}
       <section className="mx-4 my-12 rounded-3xl bg-secondary/70 px-6 py-14 text-center md:mx-auto md:max-w-5xl">
-        <h2 className="font-script text-4xl font-bold text-terracotta md:text-5xl">
+        <h2 className="font-display text-4xl text-terracotta md:text-6xl">
           Não achou o que queria?
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-base text-foreground/85">
