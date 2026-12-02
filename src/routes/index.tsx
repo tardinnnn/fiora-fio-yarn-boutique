@@ -190,7 +190,7 @@ function Index() {
           {collections.map((col) => (
             <motion.div
               key={col.id}
-              whileHover={reduced ? undefined : { rotateY: 6, rotateX: -4, y: -6 }}
+              whileHover={reduced ? {} : { rotateY: 6, rotateX: -4, y: -6 }}
               className="min-w-[230px] snap-start md:min-w-[250px]"
             >
               <Link

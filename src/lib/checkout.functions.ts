@@ -1,3 +1,4 @@
+import type { Json } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -198,6 +199,7 @@ export const createOrderFn = createServerFn({ method: "POST" })
       resolvedItems.map((it) => ({
         order_id: order.id,
         ...it,
+        options: it.options as NonNullable<Json>,
       })),
     );
 

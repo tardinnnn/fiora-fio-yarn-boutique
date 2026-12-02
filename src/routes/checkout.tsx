@@ -76,7 +76,7 @@ function CheckoutPage() {
   };
 
   const handleFinish = async () => {
-    if (items.length === 0) return toast.error("Seu carrinho está vazio.");
+    if (items.length === 0) { toast.error("Seu carrinho está vazio."); return; }
     setSubmitting(true);
     try {
       const res = await createOrderFn({
@@ -176,7 +176,7 @@ function CheckoutPage() {
               className="rounded-full"
               onClick={() => {
                 if (!name.trim() || !email.includes("@") || phone.replace(/\D/g, "").length < 8) {
-                  return toast.error("Preencha nome, e-mail e WhatsApp válidos.");
+                  toast.error("Preencha nome, e-mail e WhatsApp válidos."); return;
                 }
                 setStep(2);
               }}

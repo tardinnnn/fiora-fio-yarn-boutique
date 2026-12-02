@@ -121,7 +121,7 @@ function CarrinhoPage() {
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    if (cep.replace(/\D/g, "").length < 8) return toast.error("CEP inválido");
+                    if (cep.replace(/\D/g, "").length < 8) { toast.error("CEP inválido"); return; }
                     const q = calculateShippingOptions(cep, subtotal, threshold);
                     setQuotes(q);
                     setShippingCost(q[0]?.price ?? 0);
