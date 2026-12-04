@@ -18,6 +18,7 @@ import { CartProvider } from "@/lib/cart-context";
 import { StoreHeader } from "@/components/StoreHeader";
 import { StoreFooter } from "@/components/StoreFooter";
 import { CartDrawer } from "@/components/CartDrawer";
+import { EditorialCursor } from "@/components/threads/EditorialCursor";
 
 function NotFoundComponent() {
   return (
@@ -106,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,800,100,1&family=Quicksand:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap",
       },
       {
         rel: "stylesheet",
@@ -127,7 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="paper-grain min-h-screen antialiased">
+      <body className="min-h-screen antialiased">
         {children}
         <Scripts />
       </body>
@@ -144,12 +145,13 @@ function RootComponent() {
         <CartProvider>
           <div className="flex min-h-screen flex-col">
             <StoreHeader />
-            <main className="flex-1">
+            <main className="store-content flex-1">
               <Outlet />
             </main>
             <StoreFooter />
           </div>
           <CartDrawer />
+          <EditorialCursor />
           <Toaster position="bottom-left" richColors />
         </CartProvider>
       </AuthProvider>

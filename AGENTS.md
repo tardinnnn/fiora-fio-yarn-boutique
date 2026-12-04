@@ -30,9 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Purchase flow is cart → WhatsApp: orders are saved server-side by `createWhatsappOrderFn` (prices recomputed on server, status `enviado_whatsapp`), message built in `src/lib/whatsapp.ts`. Why: no online payment; frete/Pix combined by chat.
-- Home intro "Dentro do Novelo" lives in `src/components/novelo/`: scroll rules are pure TS in `timeline.ts` (tested in `src/test/novelo-timeline.test.ts`), per-frame state in `state.ts` (never React state), scene lazy-loaded client-only. Why: keeps the 3D tunable without touching the store pages and keeps SSR safe.
-- Intro scroll uses native sticky + damped progress instead of GSAP/Lenis. Why: same scrub effect without extra libraries hijacking scroll on store pages.
-- Header uses `html[data-intro]` (set only by the 3D intro) to float/hide during acts 1–4. Why: no layout gap above the pinned scene.
-
-- The intro's illustration colors are CSS tokens read once after hydration by `readIllustrationTheme`; toon ramps, striped yarn, linear fog and inverted hulls share the same displacement. Why: one theme source prevents the organic/dark style from returning.
-- Development checks access live scroll state through `window.__novelo` (installed in the hero effect), and wait for `[data-scene-ready="true"]`. Why: browser probes must inspect the rendered scene, not a freshly imported state copy.
+- The editorial opening uses a 2D canvas in `src/components/threads/`, with browser-independent motion rules in `motion.ts` and tests beside the existing suite. Why: one lightweight implementation replaces the old 3D intros without changing purchase logic.
+- Read thread colors from CSS after hydration; run animation and browser sensors only inside effects, and pause through IntersectionObserver and page visibility. Why: SSR stays safe and offscreen animation does not waste resources.
+- Keep the fixed store header visible on all pages, compensate its height in the shared main, and offset the opening by that same height. Why: the opening fills the screen without hiding navigation or covering store content.

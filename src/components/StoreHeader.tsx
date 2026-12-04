@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "@/lib/cart-context";
 import { useAuth } from "@/lib/auth-context";
+import { Button } from "@/components/ui/button";
 
 export function StoreHeader() {
   const { itemCount, setIsOpen, settings, pulseCount } = useCart();
@@ -11,43 +12,35 @@ export function StoreHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="site-header sticky top-0 z-40 border-b bg-cream/90 backdrop-blur-md">
-      {settings.promo_banner && (
-        <div className="bg-terracotta px-4 py-1.5 text-center text-xs font-semibold text-primary-foreground">
-          {settings.promo_banner}
-        </div>
-      )}
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
+    <header className="site-header fixed inset-x-0 top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-5 md:px-10">
         <div className="flex items-center gap-3">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-lg p-1.5 text-foreground md:hidden"
-            aria-label="Abrir menu"
+            className="text-foreground lg:hidden"
+            aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-xl">🧶</span>
-            <span className="font-script text-3xl font-bold tracking-wide text-terracotta">Fiora Fio</span>
+            <span className="editorial-brand text-foreground">FIORA FIO<small>Ateliê de crochê</small></span>
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-6 text-sm font-semibold text-foreground md:flex">
+        <nav aria-label="Menu principal" className="editorial-nav hidden items-center gap-7 text-foreground lg:flex">
           <Link to="/loja" search={{ colecao: undefined, categoria: undefined, busca: undefined }} className="hover:text-terracotta">
-            Loja
+            <span>I.</span> Loja
           </Link>
+          <Link to="/" hash="colecoes" className="hover:text-terracotta"><span>II.</span> Coleções</Link>
           <Link to="/encomenda" className="hover:text-terracotta">
-            Encomenda Personalizada
+            <span>III.</span> Encomenda
           </Link>
           <Link to="/sobre" className="hover:text-terracotta">
-            Sobre a Artesã
-          </Link>
-          <Link to="/cuidados" className="hover:text-terracotta">
-            Cuidados
-          </Link>
-          <Link to="/faq" className="hover:text-terracotta">
-            FAQ
+            <span>IV.</span> Sobre
           </Link>
         </nav>
 
@@ -61,37 +54,37 @@ export function StoreHeader() {
               Admin
             </Link>
           )}
-          <motion.button
+          <motion.div
             key={pulseCount}
-            type="button"
-            onClick={() => setIsOpen(true)}
             initial={pulseCount > 0 ? { scale: 1.28 } : false}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 450, damping: 18 }}
-            aria-label="Abrir carrinho"
-            className="relative inline-flex items-center gap-1.5 rounded-full bg-terracotta px-3.5 py-2 text-sm font-bold text-primary-foreground shadow-sm hover:bg-terracotta/90"
           >
-            <ShoppingBag className="h-4 w-4" />
-            <span>{itemCount}</span>
-          </motion.button>
+            <Button variant="ghost" onClick={() => setIsOpen(true)} aria-label={`Abrir cestinha, ${itemCount} itens`} className="gap-2 px-2 text-xs font-normal uppercase hover:bg-secondary">
+              <ShoppingBag className="h-4 w-4" />
+              <span className="hidden sm:inline">Cestinha</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-primary/40 text-primary">{itemCount}</span>
+            </Button>
+          </motion.div>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t bg-card px-4 py-3 md:hidden">
-          <div className="flex flex-col gap-3 text-sm font-semibold">
+        <div className="border-t bg-background px-6 py-5 lg:hidden">
+          <nav aria-label="Menu móvel" className="editorial-nav flex flex-col gap-5">
             <Link
               to="/loja"
               search={{ colecao: undefined, categoria: undefined, busca: undefined }}
               onClick={() => setMobileOpen(false)}
             >
-              Loja
+              <span>I.</span> Loja
             </Link>
+            <Link to="/" hash="colecoes" onClick={() => setMobileOpen(false)}><span>II.</span> Coleções</Link>
             <Link to="/encomenda" onClick={() => setMobileOpen(false)}>
-              Encomenda Personalizada
+              <span>III.</span> Encomenda
             </Link>
             <Link to="/sobre" onClick={() => setMobileOpen(false)}>
-              Sobre a Artesã
+              <span>IV.</span> Sobre
             </Link>
             <Link to="/cuidados" onClick={() => setMobileOpen(false)}>
               Cuidados com seu Amigurumi
@@ -99,7 +92,8 @@ export function StoreHeader() {
             <Link to="/faq" onClick={() => setMobileOpen(false)}>
               FAQ & Contato
             </Link>
-          </div>
+            {settings.promo_banner && <p className="border-t pt-4 text-primary">{settings.promo_banner}</p>}
+          </nav>
         </div>
       )}
     </header>

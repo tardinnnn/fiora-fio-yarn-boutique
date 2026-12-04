@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, ArrowRight, ShoppingBag } from "lucide-react";
+import { Sparkles, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { CollectionItem, ProductItem } from "@/lib/fiora";
 import { formatBRL } from "@/lib/fiora";
 import { ProductCard } from "@/components/ProductCard";
-import { NoveloHero } from "@/components/novelo/NoveloHero";
+import { ThreadsHero } from "@/components/threads/ThreadsHero";
 import { ThreadDivider } from "@/components/ThreadDivider";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
@@ -81,12 +81,12 @@ function Index() {
   const cosmicBag = products.find((p) => p.slug === "bolsa-lua-estrela");
 
   return (
-    <div className="relative overflow-x-clip">
-      {/* 1. HERO — Dentro do Novelo */}
-      <NoveloHero />
+    <div className="editorial-home relative overflow-x-clip">
+      {/* 1. Fios em movimento */}
+      <ThreadsHero />
 
       {/* 2. MANIFESTO */}
-      <section className="stitch-border mx-4 my-8 rounded-3xl bg-card/85 px-6 py-16 md:mx-auto md:max-w-5xl md:py-24">
+      <section className="manifesto stitch-border mx-4 my-8 rounded-3xl bg-card/85 px-6 py-16 md:mx-auto md:max-w-5xl md:py-24">
         <p className="mx-auto max-w-3xl text-center text-2xl font-semibold leading-relaxed text-foreground md:text-4xl">
           {MANIFESTO_WORDS.map((word, idx) => (
             <motion.span
@@ -105,7 +105,7 @@ function Index() {
 
       <ThreadDivider />
       {/* 3. COLEÇÕES */}
-      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
+      <section id="colecoes" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-14 md:px-6">
         <div className="mb-8 flex items-end justify-between">
           <div>
             <h2 className="font-display text-4xl text-terracotta md:text-6xl">Nossas Coleções</h2>
@@ -130,7 +130,7 @@ function Index() {
               <Link
                 to="/loja"
                 search={{ colecao: col.slug, categoria: undefined, busca: undefined }}
-                className="flex h-full flex-col justify-between rounded-3xl border bg-card p-6 shadow-xs transition-shadow hover:shadow-lg"
+                className="collection-tile flex h-full flex-col justify-between border p-6 transition-colors hover:text-primary"
               >
                 <span className="text-4xl">{col.emoji}</span>
                 <div className="mt-6">
@@ -160,8 +160,7 @@ function Index() {
       </section>
 
       {/* 5. CENA BRILHO CÓSMICO */}
-      <section className="relative my-12 overflow-hidden bg-midnight py-20 text-cream">
-        <div className="pointer-events-none absolute inset-0 opacity-40" style={{ backgroundImage: "radial-gradient(#E8C56E 1.2px, transparent 1.2px)", backgroundSize: "36px 36px" }} />
+      <section className="cosmic-feature relative my-12 overflow-hidden py-20">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
           <motion.div
             initial={reduced ? false : { y: 30, opacity: 0 }}
@@ -183,14 +182,14 @@ function Index() {
             <p className="mt-4 text-base text-cream/80">
               Feita em fio azul-noite profundo com estrelinhas penduradas à mão. A companheira perfeita para noites mágicas e eventos geek.
             </p>
-            <p className="mt-4 text-2xl font-extrabold text-blush">
+            <p className="cosmic-price mt-4 text-2xl font-medium">
               {cosmicBag ? formatBRL(cosmicBag.price) : "R$ 169,90"}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {cosmicBag && (
                 <Button
                   size="lg"
-                  className="rounded-full bg-blush text-chocolate hover:bg-blush/90"
+                  variant="editorial"
                   onClick={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
                     addItem(cosmicBag, 1, {}, { x: rect.left, y: rect.top });
@@ -200,7 +199,7 @@ function Index() {
                   <ShoppingBag className="mr-2 h-4 w-4" /> Comprar agora
                 </Button>
               )}
-              <Button size="lg" variant="outline" className="rounded-full border-cream/30 bg-transparent text-cream hover:bg-cream/10" asChild>
+              <Button size="lg" variant="editorialOutline" asChild>
                 <Link to="/produto/$slug" params={{ slug: "bolsa-lua-estrela" }}>
                   Ver detalhes
                 </Link>
@@ -264,14 +263,14 @@ function Index() {
       </section>
 
       {/* 9. CTA ENCOMENDA */}
-      <section className="mx-4 my-12 rounded-3xl bg-secondary/70 px-6 py-14 text-center md:mx-auto md:max-w-5xl">
+      <section className="order-cta mx-4 my-12 rounded-3xl bg-secondary/70 px-6 py-14 text-center md:mx-auto md:max-w-5xl">
         <h2 className="font-display text-4xl text-terracotta md:text-6xl">
           Não achou o que queria?
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-base text-foreground/85">
           Peça uma peça personalizada do seu personagem favorito, pet ou ideia especial! 🧶💗
         </p>
-        <Button size="lg" className="mt-6 rounded-full px-8" asChild>
+        <Button size="lg" variant="editorial" className="mt-6 px-8" asChild>
           <Link to="/encomenda">Pedir peça personalizada</Link>
         </Button>
       </section>

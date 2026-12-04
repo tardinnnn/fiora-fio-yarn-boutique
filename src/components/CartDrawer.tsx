@@ -47,12 +47,12 @@ export function CartDrawer() {
               animate={{ x: 0, y: 0 }}
               exit={{ x: "100%", y: 0 }}
               transition={{ type: "spring", damping: 28, stiffness: 280 }}
-              className="fixed bottom-0 right-0 top-auto z-50 flex max-h-[88vh] w-full flex-col rounded-t-3xl border-t bg-card shadow-2xl md:top-0 md:max-h-screen md:max-w-md md:rounded-l-3xl md:rounded-tr-none md:border-l md:border-t-0"
+              className="editorial-drawer fixed bottom-0 right-0 top-auto z-50 flex max-h-[88vh] w-full flex-col rounded-t-3xl border-t bg-card shadow-2xl md:top-0 md:max-h-screen md:max-w-md md:rounded-l-3xl md:rounded-tr-none md:border-l md:border-t-0"
             >
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="h-5 w-5 text-terracotta" />
-                  <h2 className="font-script text-2xl font-bold text-foreground">Seu Carrinho</h2>
+                  <h2 className="font-display text-2xl text-foreground">Seu Carrinho</h2>
                 </div>
                 <button
                   type="button"

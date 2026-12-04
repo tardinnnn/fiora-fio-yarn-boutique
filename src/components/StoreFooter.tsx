@@ -14,8 +14,7 @@ export function StoreFooter() {
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4 md:px-6">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl">🧶</span>
-              <span className="font-script text-3xl font-bold text-terracotta">Fiora Fio</span>
+              <span className="font-display text-3xl text-terracotta">FIORA FIO</span>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
               Amigurumis, roupas e acessórios em crochê feitos à mão com muito carinho por Ana Beatriz (@aana._.bia). 💗✨

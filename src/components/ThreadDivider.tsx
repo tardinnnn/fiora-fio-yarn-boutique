@@ -10,14 +10,14 @@ export function ThreadDivider({ flip = false }: { flip?: boolean }) {
           d="M-20 50 C 180 5, 330 80, 520 40 S 860 0, 1010 46 S 1300 78, 1460 24"
           fill="none"
           stroke="var(--blush)"
-          strokeWidth="3.5"
+          strokeWidth="1"
           strokeLinecap="round"
           initial={reduced ? false : { pathLength: 0 }}
           whileInView={{ pathLength: 1 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ duration: 1.4, ease: "easeInOut" }}
         />
-        <path d="M-20 56 C 180 11, 330 86, 520 46 S 860 6, 1010 52 S 1300 84, 1460 30" fill="none" stroke="var(--terracotta)" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="6 8" />
+        <path d="M-20 56 C 180 11, 330 86, 520 46 S 860 6, 1010 52 S 1300 84, 1460 30" fill="none" stroke="var(--terracotta)" strokeOpacity=".25" strokeWidth="0.7" strokeDasharray="6 8" />
       </svg>
     </div>
   );

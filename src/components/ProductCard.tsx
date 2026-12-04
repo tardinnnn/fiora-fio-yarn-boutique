@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
   };
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-xs transition-all hover:-translate-y-1 hover:shadow-md">
+    <div className="group flex flex-col overflow-hidden rounded border bg-card transition-colors hover:border-primary/40">
       <Link to="/produto/$slug" params={{ slug: product.slug }} className="relative aspect-square overflow-hidden bg-cream">
         <img
           src={product.images[0] ?? "/placeholders/pikachu-amigurumi-1.svg"}
@@ -50,7 +50,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
         <span
           className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
             product.availability === "pronta"
-              ? "bg-sage text-primary-foreground"
+              ? "bg-sage text-chocolate"
               : "bg-blush text-chocolate"
           }`}
         >
@@ -68,11 +68,11 @@ export function ProductCard({ product }: { product: ProductItem }) {
 
       <div className="flex flex-1 flex-col justify-between p-4">
         <div>
-          <Link to="/produto/$slug" params={{ slug: product.slug }} className="font-bold text-foreground hover:text-terracotta">
+          <Link to="/produto/$slug" params={{ slug: product.slug }} className="font-display text-2xl text-foreground hover:text-terracotta">
             {product.name}
           </Link>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-lg font-extrabold text-terracotta">{formatBRL(basePrice)}</span>
+            <span className="text-base font-medium text-terracotta">{formatBRL(basePrice)}</span>
             {product.promo_price != null && product.promo_price > 0 && (
               <span className="text-xs text-muted-foreground line-through">{formatBRL(product.price)}</span>
             )}
@@ -81,7 +81,8 @@ export function ProductCard({ product }: { product: ProductItem }) {
 
         <Button
           size="sm"
-          className="mt-3 w-full rounded-full"
+          variant="editorialOutline"
+          className="mt-3 w-full"
           disabled={isCustomClosed || isOutOfStock}
           onClick={handleAdd}
         >
