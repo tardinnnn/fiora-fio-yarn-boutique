@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, ShieldCheck, Menu, X } from "lucide-react";
+import { ShieldCheck, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "@/lib/cart-context";
@@ -13,25 +13,26 @@ export function StoreHeader() {
 
   return (
     <header className="site-header fixed inset-x-0 top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-5 md:px-10">
+      <div className="editorial-header-inner">
         <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={() => setMobileOpen((v) => !v)}
-            className="text-foreground lg:hidden"
+            className="editorial-mobile-toggle text-foreground"
             aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/" className="editorial-logo" aria-label="Fiora Fio, início">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="16" cy="16" r="10" /><path d="M8 11c6 2 10 6 14 13M7 17c5 0 11 3 14 9M12 7c3 4 9 7 13 8M10 24c2-6 7-12 14-14" /></svg>
             <span className="editorial-brand text-foreground">FIORA FIO<small>Ateliê de crochê</small></span>
           </Link>
         </div>
 
-        <nav aria-label="Menu principal" className="editorial-nav hidden items-center gap-7 text-foreground lg:flex">
+        <nav aria-label="Menu principal" className="editorial-nav editorial-desktop-nav">
           <Link to="/loja" search={{ colecao: undefined, categoria: undefined, busca: undefined }} className="hover:text-terracotta">
             <span>I.</span> Loja
           </Link>
@@ -44,7 +45,7 @@ export function StoreHeader() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="editorial-header-tools flex items-center gap-2">
           {isAdmin && (
             <Link
               to="/admin"
@@ -60,17 +61,16 @@ export function StoreHeader() {
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 450, damping: 18 }}
           >
-            <Button variant="ghost" onClick={() => setIsOpen(true)} aria-label={`Abrir cestinha, ${itemCount} itens`} className="gap-2 px-2 text-xs font-normal uppercase hover:bg-secondary">
-              <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">Cestinha</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-primary/40 text-primary">{itemCount}</span>
+            <Button variant="ghost" onClick={() => setIsOpen(true)} aria-label={`Abrir cestinha, ${itemCount} itens`} className="editorial-cart hover:bg-secondary">
+              <span>Cestinha</span>
+              <span className="editorial-cart-count">{itemCount}</span>
             </Button>
           </motion.div>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t bg-background px-6 py-5 lg:hidden">
+        <div className="border-t bg-background px-6 py-5 min-[821px]:hidden">
           <nav aria-label="Menu móvel" className="editorial-nav flex flex-col gap-5">
             <Link
               to="/loja"

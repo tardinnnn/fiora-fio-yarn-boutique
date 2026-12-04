@@ -33,3 +33,5 @@ use the editor.
 - The editorial opening uses a 2D canvas in `src/components/threads/`, with browser-independent motion rules in `motion.ts` and tests beside the existing suite. Why: one lightweight implementation replaces the old 3D intros without changing purchase logic.
 - Read thread colors from CSS after hydration; run animation and browser sensors only inside effects, and pause through IntersectionObserver and page visibility. Why: SSR stays safe and offscreen animation does not waste resources.
 - Keep the fixed store header visible on all pages, compensate its height in the shared main, and offset the opening by that same height. Why: the opening fills the screen without hiding navigation or covering store content.
+
+- Keep the supplied prototype equations (per-thread random wave parameters, quadratic interpolation, delayed point reveal, spring constants and screen-aware tilt) in the editorial opening. Why: changes should preserve the approved prototype instead of substituting another motion system.

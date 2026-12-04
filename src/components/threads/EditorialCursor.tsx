@@ -8,7 +8,7 @@ export function EditorialCursor() {
     if (!dot || !ring) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0, active = false, angle = 0, last = 0;
+    let raf = 0, active = false;
     const pointer = { x: -100, y: -100, rx: -100, ry: -100 };
     const hide = () => { active = false; dot.hidden = true; ring.hidden = true; };
     const move = (event: PointerEvent) => {
@@ -21,18 +21,15 @@ export function EditorialCursor() {
       ring.dataset["expanded"] = String(target instanceof Element && !!target.closest("a, button, input, select, textarea, [role='button']"));
     };
     const frame = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
-      last = now;
       if (active) {
-        const damping = 1 - Math.exp(-9 * dt);
+        const damping = 0.16;
         pointer.rx += (pointer.x - pointer.rx) * damping; pointer.ry += (pointer.y - pointer.ry) * damping;
-        angle += dt * 22;
-        ring.style.transform = `translate3d(${pointer.rx}px, ${pointer.ry}px, 0) rotate(${angle}deg)`;
+        ring.style.transform = `translate3d(${pointer.rx}px, ${pointer.ry}px, 0) rotate(${now / 1000 * 40}deg)`;
       }
       if (fine.matches && !reduced.matches && !document.hidden) raf = requestAnimationFrame(frame);
     };
     const sync = () => {
-      cancelAnimationFrame(raf); last = 0; hide();
+      cancelAnimationFrame(raf); hide();
       document.documentElement.dataset["editorialCursor"] = String(fine.matches && !reduced.matches);
       if (fine.matches && !reduced.matches && !document.hidden) raf = requestAnimationFrame(frame);
     };

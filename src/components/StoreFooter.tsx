@@ -105,7 +105,7 @@ export function StoreFooter() {
       </footer>
 
       {/* Floating WhatsApp / Instagram button */}
-      <div className="fixed bottom-5 right-5 z-30 flex flex-col gap-2">
+      <div className="floating-contact fixed bottom-5 right-5 z-30 flex flex-col gap-2">
         <a
           href="https://instagram.com/fiorafio_"
           target="_blank"

@@ -13,4 +13,4 @@
 - [x] Visual cartoon pastel da abertura (prompt-10), preservando roteiro e loja
 
 - [x] Abertura editorial com fios em canvas, interações e estilo unificado (prompt-12)
-- [ ] Reprodução exata do protótipo index.html (aguarda anexo)
+- [x] Portar o protótipo recebido: composição, curvas, cursor e inclinação
