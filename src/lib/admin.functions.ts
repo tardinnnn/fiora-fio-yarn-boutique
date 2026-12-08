@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { FALLBACK_WHATSAPP } from "@/lib/fiora";
+import { hasWhatsappConfigured } from "@/lib/whatsapp";
 
 type SupabaseAdmin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
@@ -23,10 +25,17 @@ export const getPublicSettingsFn = createServerFn({ method: "GET" }).handler(asy
     .eq("id", 1)
     .maybeSingle();
   if (!data) {
-    return { whatsapp: "", agenda_open: false, promo_banner: "", free_shipping_threshold: 250 };
+    // Sem linha de configurações no banco: usa o número público da loja e a agenda aberta
+    // (comportamento anterior do site) até a Ana salvar os valores no painel.
+    return {
+      whatsapp: FALLBACK_WHATSAPP,
+      agenda_open: true,
+      promo_banner: "",
+      free_shipping_threshold: 250,
+    };
   }
   return {
-    whatsapp: data.whatsapp ?? "",
+    whatsapp: hasWhatsappConfigured(data.whatsapp) ? data.whatsapp : FALLBACK_WHATSAPP,
     agenda_open: Boolean(data.agenda_open),
     promo_banner: data.promo_banner ?? "",
     free_shipping_threshold: Number(data.free_shipping_threshold ?? 250),
@@ -63,7 +72,7 @@ export const getAdminSettingsFn = createServerFn({ method: "GET" })
     if (error) throw new Error("Não foi possível ler as configurações da loja.");
     return (
       data ?? {
-        whatsapp: "",
+        whatsapp: FALLBACK_WHATSAPP,
         agenda_open: true,
         promo_banner: "",
         free_shipping_threshold: 250,
@@ -78,16 +87,20 @@ export const updateStoreSettingsFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertAdmin(supabaseAdmin, context.userId);
+    // Upsert: funciona mesmo se a linha id=1 ainda não existir no banco.
     const { data: updated, error } = await supabaseAdmin
       .from("store_settings")
-      .update({
-        whatsapp: data.whatsapp,
-        agenda_open: data.agenda_open,
-        promo_banner: data.promo_banner,
-        free_shipping_threshold: data.free_shipping_threshold,
-        origin_cep: data.origin_cep,
-      })
-      .eq("id", 1)
+      .upsert(
+        {
+          id: 1,
+          whatsapp: data.whatsapp,
+          agenda_open: data.agenda_open,
+          promo_banner: data.promo_banner,
+          free_shipping_threshold: data.free_shipping_threshold,
+          origin_cep: data.origin_cep,
+        },
+        { onConflict: "id" },
+      )
       .select("*")
       .maybeSingle();
     if (error || !updated) throw new Error("Não foi possível salvar as configurações.");
@@ -207,7 +220,12 @@ export const createCustomRequestFn = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Não foi possível registrar sua encomenda. Tente de novo.");
-    return { id: row.id, whatsapp: settings?.whatsapp ?? "" };
+    return {
+      id: row.id,
+      whatsapp: hasWhatsappConfigured(settings?.whatsapp)
+        ? (settings?.whatsapp as string)
+        : FALLBACK_WHATSAPP,
+    };
   });
 
 export const getCustomRequestsFn = createServerFn({ method: "GET" })

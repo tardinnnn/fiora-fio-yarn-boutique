@@ -1,6 +1,6 @@
 # Roadmap — Fiora Fio (pedido do prompt.txt, aprovado)
 
-- [x] Produtos e coleções de exemplo cadastrados — **33 peças ainda com nome/preço provisórios no banco (P2, depende da Ana)**
+- [x] Produtos e coleções de exemplo cadastrados — identificação real por personagem aplicada na exibição (mapa em `src/lib/fiora.ts`); preços das peças do ateliê seguem provisórios até a Ana ajustar no painel
 - [x] Páginas institucionais com conteúdo real
 - [x] /encomenda com formulário que envia ao WhatsApp + link de imagem de referência (sem upload de arquivo)
 - [x] Painel /admin completo (produtos, coleções, pedidos, orçamentos, configurações)

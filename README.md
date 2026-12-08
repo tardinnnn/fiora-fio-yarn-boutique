@@ -53,7 +53,7 @@ npm test && npm run build
 ## Pendências conhecidas (fora do código)
 
 - **Número real do WhatsApp da loja:** enquanto não for cadastrado em *Admin → Configurações*, o botão flutuante fica oculto e a finalização avisa para falar pelo Instagram — nenhum número fictício é embutido no site.
-- **33 peças do ateliê** ainda têm nome/preço provisórios (“Peça do ateliê nº NN”, R$ 59,90) no banco — a identificação real (nome/categoria/coleção) é feita pela Ana no painel.
+- **Peças do ateliê:** a identificação real por personagem/coleção/categoria já está aplicada na exibição (nome provisório “Peça do ateliê nº NN” no banco → nome real no site, fotos duplicadas da mesma peça juntadas na galeria e anúncios duplicados ocultos). Os **preços** dessas peças seguem provisórios (R$ 59,90) até a Ana ajustar no painel — ao renomear no banco, o nome real do painel passa a valer.
 - **Bolsa Lua & Estrela:** sem foto real da peça nas fotos enviadas, a seção foi removida da home até a foto existir e o produto ser criado no painel.
 - **Feedbacks/eventos:** fotos reais ainda não foram enviadas; persistir fotos exige tabelas novas (schema via Lovable).
 

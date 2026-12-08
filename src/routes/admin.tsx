@@ -1173,7 +1173,7 @@ function SettingsAdmin() {
         <Input
           id="cfg-whatsapp"
           inputMode="tel"
-          placeholder="5511999999999"
+          placeholder="55 + DDD + número, só dígitos"
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
         />

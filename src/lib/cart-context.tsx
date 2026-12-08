@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import type { CartItem, ProductItem, PublicStoreSettings, SelectedVariants } from "./fiora";
-import { computeVariantPrice } from "./fiora";
+import { FALLBACK_WHATSAPP, computeVariantPrice, getDisplayProductName } from "./fiora";
 import { getPublicSettingsFn } from "./admin.functions";
 
 const STORAGE_KEY = "fiora_fio_cart_v1";
@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS: PublicStoreSettings = {
   // Falha fechada até a leitura do servidor responder: encomenda não libera no escuro.
   agenda_open: false,
   promo_banner: "",
-  whatsapp: "",
+  whatsapp: FALLBACK_WHATSAPP,
   ready: false,
 };
 
@@ -140,7 +140,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             key,
             productId: product.id,
             slug: product.slug,
-            name: product.name,
+            name: getDisplayProductName(product),
             image: product.images[0] ?? "",
             unitPrice,
             quantity,

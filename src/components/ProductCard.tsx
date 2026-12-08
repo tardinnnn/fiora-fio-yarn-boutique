@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { ProductItem } from "@/lib/fiora";
-import { formatBRL, getEffectiveBasePrice } from "@/lib/fiora";
+import { formatBRL, getDisplayProductName, getEffectiveBasePrice } from "@/lib/fiora";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 
@@ -12,13 +12,14 @@ export function ProductCard({ product }: { product: ProductItem }) {
     product.availability === "encomenda" && (!settings.ready || !settings.agenda_open);
   const isOutOfStock = product.availability === "pronta" && product.stock <= 0;
   const basePrice = getEffectiveBasePrice(product);
+  const displayName = getDisplayProductName(product);
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (isCustomClosed || isOutOfStock) return;
     const rect = e.currentTarget.getBoundingClientRect();
     addItem(product, 1, {}, { x: rect.left + rect.width / 2, y: rect.top });
-    toast.success(`${product.name} adicionado ao carrinho! 🧶`);
+    toast.success(`${displayName} adicionado ao carrinho! 🧶`);
   };
 
   const hasHoverPhoto = Boolean(product.images[1] && product.images[1] !== product.images[0]);
@@ -33,7 +34,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
         {product.images[0] ? (
           <img
             src={product.images[0]}
-            alt={product.name}
+            alt={displayName}
             width={800}
             height={800}
             loading="lazy"
@@ -44,7 +45,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
           <span
             className="flex h-full w-full items-center justify-center text-6xl"
             role="img"
-            aria-label={product.name}
+            aria-label={displayName}
           >
             🧶
           </span>
@@ -52,7 +53,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
         {hasHoverPhoto && (
           <img
             src={product.images[1]}
-            alt={`${product.name} detalhe`}
+            alt={`${displayName} detalhe`}
             width={800}
             height={800}
             loading="lazy"
@@ -76,7 +77,7 @@ export function ProductCard({ product }: { product: ProductItem }) {
             params={{ slug: product.slug }}
             className="font-display text-2xl text-foreground hover:text-terracotta"
           >
-            {product.name}
+            {displayName}
           </Link>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-base font-medium text-terracotta">{formatBRL(basePrice)}</span>

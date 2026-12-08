@@ -1,7 +1,7 @@
 import type { Json } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { formatVariantSummary } from "@/lib/fiora";
+import { FALLBACK_WHATSAPP, formatVariantSummary, getDisplayProductName } from "@/lib/fiora";
 import { hasWhatsappConfigured } from "@/lib/whatsapp";
 
 const Schema = z.object({
@@ -35,13 +35,11 @@ export const createWhatsappOrderFn = createServerFn({ method: "POST" })
       .select("whatsapp, agenda_open")
       .eq("id", 1)
       .maybeSingle();
-    const whatsapp = settings?.whatsapp ?? "";
-    if (!hasWhatsappConfigured(whatsapp)) {
-      throw new Error(
-        "A loja ainda não configurou o WhatsApp. Fale com a Ana pelo Instagram @fiorafio_ 💗",
-      );
-    }
-    const agendaOpen = Boolean(settings?.agenda_open);
+    // Banco tem precedência; sem número salvo, usa o WhatsApp público da loja.
+    const whatsapp = hasWhatsappConfigured(settings?.whatsapp)
+      ? (settings?.whatsapp as string)
+      : FALLBACK_WHATSAPP;
+    const agendaOpen = settings ? Boolean(settings.agenda_open) : true;
 
     // Agrupa duplicatas (mesmo produto + mesma variação) antes de validar estoque.
     const grouped = new Map<string, (typeof data.items)[number]>();
@@ -128,7 +126,7 @@ export const createWhatsappOrderFn = createServerFn({ method: "POST" })
       lines.map(({ p, it, unit }) => ({
         order_id: order.id,
         product_id: p.id,
-        name: p.name,
+        name: getDisplayProductName(p),
         image: p.images?.[0] ?? "",
         options: it.variants as NonNullable<Json>,
         unit_price: unit,
@@ -149,7 +147,7 @@ export const createWhatsappOrderFn = createServerFn({ method: "POST" })
       whatsapp,
       lines: lines.map(({ p, it, unit }) => ({
         productId: p.id,
-        name: p.name,
+        name: getDisplayProductName(p),
         variant: formatVariantSummary(it.variants),
         quantity: it.quantity,
         lineTotal: Number((unit * it.quantity).toFixed(2)),

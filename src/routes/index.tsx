@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import type { CollectionItem, ProductItem } from "@/lib/fiora";
+import { isDuplicateCatalogRow } from "@/lib/fiora";
 import { ProductCard } from "@/components/ProductCard";
 import { ThreadsHero } from "@/components/threads/ThreadsHero";
 import { ThreadDivider } from "@/components/ThreadDivider";
@@ -71,7 +72,7 @@ function Index() {
         .eq("featured", true)
         .order("sold_count", { ascending: false })
         .limit(8);
-      return (data ?? []) as unknown as ProductItem[];
+      return ((data ?? []) as unknown as ProductItem[]).filter((p) => !isDuplicateCatalogRow(p));
     },
   });
 

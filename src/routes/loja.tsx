@@ -4,7 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { CollectionItem, ProductItem } from "@/lib/fiora";
-import { CATEGORY_LABELS, getEffectiveBasePrice, normalizeText } from "@/lib/fiora";
+import {
+  CATEGORY_LABELS,
+  catalogOverrideFor,
+  getDisplayCategory,
+  getDisplayProductName,
+  getEffectiveBasePrice,
+  isDuplicateCatalogRow,
+  normalizeText,
+} from "@/lib/fiora";
 import { ProductCard } from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -115,7 +123,7 @@ function LojaPage() {
     queryFn: async () => {
       const { data, error } = await supabase.from("products").select("*").eq("active", true);
       if (error) throw error;
-      return (data ?? []) as unknown as ProductItem[];
+      return ((data ?? []) as unknown as ProductItem[]).filter((p) => !isDuplicateCatalogRow(p));
     },
   });
 
@@ -131,11 +139,17 @@ function LojaPage() {
     const q = normalizeText(query.trim());
     return products
       .filter((p) => {
-        if (col && p.collection_id !== col.id) return false;
-        if (category && p.category !== category) return false;
+        if (col) {
+          const pSlug =
+            catalogOverrideFor(p)?.collectionSlug ??
+            collections.find((c) => c.id === p.collection_id)?.slug;
+          if (pSlug !== col.slug) return false;
+        }
+        if (category && getDisplayCategory(p) !== category) return false;
         if (availability && p.availability !== availability) return false;
         if (search.preco != null && getEffectiveBasePrice(p) > search.preco) return false;
-        if (q && !normalizeText(`${p.name} ${p.description ?? ""}`).includes(q)) return false;
+        if (q && !normalizeText(`${getDisplayProductName(p)} ${p.description ?? ""}`).includes(q))
+          return false;
         return true;
       })
       .sort((a, b) => {
@@ -143,7 +157,9 @@ function LojaPage() {
         if (sortBy === "maior") return getEffectiveBasePrice(b) - getEffectiveBasePrice(a);
         if (sortBy === "novidades") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
         const bySold = (b.sold_count ?? 0) - (a.sold_count ?? 0);
-        return bySold !== 0 ? bySold : a.name.localeCompare(b.name, "pt-BR");
+        return bySold !== 0
+          ? bySold
+          : getDisplayProductName(a).localeCompare(getDisplayProductName(b), "pt-BR");
       });
   }, [products, collections, collectionSlug, category, availability, search.preco, query, sortBy]);
 

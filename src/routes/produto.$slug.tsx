@@ -5,7 +5,16 @@ import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProductItem, SelectedVariants } from "@/lib/fiora";
-import { formatBRL, computeVariantPrice, getEffectiveBasePrice } from "@/lib/fiora";
+import {
+  DUPLICATE_MERGE_BY_KEEPER_NAME,
+  formatBRL,
+  computeVariantPrice,
+  getDisplayCategory,
+  getDisplayProductName,
+  getEffectiveBasePrice,
+  isDuplicateCatalogRow,
+  mergeDuplicateImages,
+} from "@/lib/fiora";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +34,27 @@ export const Route = createFileRoute("/produto/$slug")({
       .select("*")
       .eq("slug", params.slug)
       .maybeSingle();
-    return (data ?? null) as unknown as ProductItem | null;
+    if (!data) return null;
+    const base = data as unknown as ProductItem;
+    // Nome/categoria reais de exibição + galeria única juntando as fotos duplicadas da mesma peça.
+    let images = base.images ?? [];
+    const dupNames = DUPLICATE_MERGE_BY_KEEPER_NAME[base.name];
+    if (dupNames?.length) {
+      const { data: dupRows } = await supabase
+        .from("products")
+        .select("name,images")
+        .in("name", dupNames);
+      images = mergeDuplicateImages(
+        base,
+        (dupRows ?? []) as unknown as Pick<ProductItem, "name" | "images">[],
+      );
+    }
+    return {
+      ...base,
+      name: getDisplayProductName(base),
+      category: getDisplayCategory(base),
+      images,
+    } satisfies ProductItem;
   },
   head: ({ loaderData }) => {
     const p = loaderData;
@@ -98,7 +127,7 @@ function ProdutoPage() {
         .neq("id", product!.id)
         .eq("active", true)
         .limit(4);
-      return (data ?? []) as unknown as ProductItem[];
+      return ((data ?? []) as unknown as ProductItem[]).filter((p) => !isDuplicateCatalogRow(p));
     },
   });
 
