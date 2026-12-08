@@ -1,5 +1,7 @@
 # Fiora Fio — Ateliê de crochê
 
+**🔗 Acesse a loja:** [https://fiora-fio-yarn-boutique.lovable.app](https://fiora-fio-yarn-boutique.lovable.app)
+
 Loja artesanal de crochê (amigurumis, roupas e acessórios) feita à mão por **Ana Beatriz** (@aana._.bia). Instagram da loja: [@fiorafio_](https://instagram.com/fiorafio_).
 
 Marca fofa, afetiva e geek para um público jovem nerd (anime, games, desenhos, Pokémon). Tom carinhoso, textos em português do Brasil e preços em R$.
@@ -18,7 +20,7 @@ A **encomenda personalizada** (`/encomenda`) usa formulário com ideia/personage
 
 ## Páginas
 
-- **Home** — abertura editorial “fios em movimento” em canvas (protótipo preservado em `src/components/threads/`), manifesto, coleções, queridinhas em destaque, galeria de fotos reais do ateliê, “como funciona” em 4 etapas, feedbacks (mural aguardando prints reais), eventos (aguardando fotos) e chamada para encomenda.
+- **Home** — abertura editorial “fios em movimento” em canvas (protótipo preservado em `src/components/threads/`), manifesto, coleções, queridinhas em destaque, “como funciona” em 4 etapas, feedbacks (mural aguardando prints reais), eventos (aguardando fotos) e chamada para encomenda.
 - **Loja** (`/loja`) — filtros por coleção, categoria, disponibilidade e faixa de preço, busca sem acento/caixa, ordenação (mais vendidos, menor/maior preço, novidades), tudo sincronizado na URL.
 - **Produto** (`/produto/$slug`) — galeria com zoom, variações de tamanho/cor/argola com preço, pronta entrega × sob encomenda, quantidade, cuidados/trocas e relacionados. SEO por produto (título, descrição, Open Graph com a foto real e schema.org `Product`) via loader.
 - **Institucionais** — `/sobre`, `/cuidados`, `/trocas`, `/faq`, `/privacidade` (LGPD), `/termos` e `/contato`.
@@ -48,11 +50,11 @@ npm run dev
 npm test && npm run build
 ```
 
-> `.env` nunca deve ser commitado (está no `.gitignore`). As chaves públicas (`sb_publishable_…`) são seguras no browser por design do Supabase; a `SUPABASE_SERVICE_ROLE_KEY` existe só no ambiente do servidor.
+> O `.env` versionado contém **somente** a URL e a chave publicável (`sb_publishable_…`) do Supabase — o build do Lovable depende dele e essa chave é segura no browser por design (a proteção é o RLS). **Nunca** coloque `SUPABASE_SERVICE_ROLE_KEY` nele: ela existe só no ambiente do servidor. Arquivos `.env.local` ficam fora do repo.
 
 ## Pendências conhecidas (fora do código)
 
-- **Número real do WhatsApp da loja:** enquanto não for cadastrado em *Admin → Configurações*, o botão flutuante fica oculto e a finalização avisa para falar pelo Instagram — nenhum número fictício é embutido no site.
+- **WhatsApp da loja:** configurado `(21) 98205-9526` como padrão no código (`FALLBACK_WHATSAPP` em `src/lib/fiora.ts`); em *Admin → Configurações* a Ana pode trocar — o valor do banco tem precedência sobre o padrão.
 - **Peças do ateliê:** a identificação real por personagem/coleção/categoria já está aplicada na exibição (nome provisório “Peça do ateliê nº NN” no banco → nome real no site, fotos duplicadas da mesma peça juntadas na galeria e anúncios duplicados ocultos). Os **preços** dessas peças seguem provisórios (R$ 59,90) até a Ana ajustar no painel — ao renomear no banco, o nome real do painel passa a valer.
 - **Bolsa Lua & Estrela:** sem foto real da peça nas fotos enviadas, a seção foi removida da home até a foto existir e o produto ser criado no painel.
 - **Feedbacks/eventos:** fotos reais ainda não foram enviadas; persistir fotos exige tabelas novas (schema via Lovable).
