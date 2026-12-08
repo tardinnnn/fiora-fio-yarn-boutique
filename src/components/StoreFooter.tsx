@@ -112,6 +112,18 @@ export function StoreFooter() {
         </div>
         <div className="border-t py-4 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Fiora Fio • Feito à mão ponto por ponto por Ana Beatriz 🧶💗
+          <span className="mx-2" aria-hidden="true">
+            •
+          </span>
+          Site criado por{" "}
+          <a
+            href="https://tardinb.com.br"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-terracotta hover:underline"
+          >
+            tardinb.com.br
+          </a>
         </div>
       </footer>
 

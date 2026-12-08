@@ -68,16 +68,16 @@ export function StoreHeader() {
             search={{ colecao: undefined, categoria: undefined, busca: undefined }}
             className="hover:text-terracotta"
           >
-            <span>I.</span> Loja
+            Loja
           </Link>
           <Link to="/" hash="colecoes" className="hover:text-terracotta">
-            <span>II.</span> Coleções
+            Coleções
           </Link>
           <Link to="/encomenda" className="hover:text-terracotta">
-            <span>III.</span> Encomenda
+            Encomenda
           </Link>
           <Link to="/sobre" className="hover:text-terracotta">
-            <span>IV.</span> Sobre
+            Sobre
           </Link>
         </nav>
 
@@ -126,16 +126,16 @@ export function StoreHeader() {
               search={{ colecao: undefined, categoria: undefined, busca: undefined }}
               onClick={() => setMobileOpen(false)}
             >
-              <span>I.</span> Loja
+              Loja
             </Link>
             <Link to="/" hash="colecoes" onClick={() => setMobileOpen(false)}>
-              <span>II.</span> Coleções
+              Coleções
             </Link>
             <Link to="/encomenda" onClick={() => setMobileOpen(false)}>
-              <span>III.</span> Encomenda
+              Encomenda
             </Link>
             <Link to="/sobre" onClick={() => setMobileOpen(false)}>
-              <span>IV.</span> Sobre
+              Sobre
             </Link>
             <Link to="/cuidados" onClick={() => setMobileOpen(false)}>
               Cuidados com seu Amigurumi
