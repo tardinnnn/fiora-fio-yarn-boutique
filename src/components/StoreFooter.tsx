@@ -1,17 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Instagram, MessageCircle } from "lucide-react";
+import { Instagram } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import { hasWhatsappConfigured, whatsappUrl as buildWhatsappUrl } from "@/lib/whatsapp";
+import { hasWhatsappConfigured } from "@/lib/whatsapp";
+import { WhatsappQuestionnaireButton } from "@/components/WhatsappQuestionnaireButton";
 
 export function StoreFooter() {
   const { settings } = useCart();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onProductPage = pathname.startsWith("/produto/");
   const whatsappConfigured = hasWhatsappConfigured(settings.whatsapp);
-  const whatsappUrl = buildWhatsappUrl(
-    settings.whatsapp,
-    "Oi Ana! Vim pelo site da Fiora Fio 🧶💗",
-  );
 
   return (
     <>
@@ -131,17 +128,7 @@ export function StoreFooter() {
         >
           <Instagram className="h-5 w-5" />
         </a>
-        {whatsappConfigured && (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="WhatsApp Fiora Fio"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-sage text-primary-foreground shadow-lg transition-transform hover:scale-105"
-          >
-            <MessageCircle className="h-6 w-6" />
-          </a>
-        )}
+        {whatsappConfigured && <WhatsappQuestionnaireButton variant="floating" />}
       </div>
     </>
   );

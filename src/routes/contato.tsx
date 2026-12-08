@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Instagram, MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
-import { hasWhatsappConfigured, whatsappUrl } from "@/lib/whatsapp";
+import { hasWhatsappConfigured } from "@/lib/whatsapp";
+import { WhatsappQuestionnaireButton } from "@/components/WhatsappQuestionnaireButton";
 
 export const Route = createFileRoute("/contato")({
   head: () => ({
@@ -27,7 +28,6 @@ export const Route = createFileRoute("/contato")({
 function Page() {
   const { settings } = useCart();
   const whatsappConfigured = hasWhatsappConfigured(settings.whatsapp);
-  const whatsappLink = whatsappUrl(settings.whatsapp, "Oi Ana! Vim pelo site da Fiora Fio 🧶💗");
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
@@ -39,18 +39,17 @@ function Page() {
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {whatsappConfigured ? (
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-3xl border bg-card p-6 transition-colors hover:border-primary/40"
+          <WhatsappQuestionnaireButton
+            variant="card"
+            className="rounded-3xl border bg-card p-6 text-left transition-colors hover:border-primary/40"
           >
             <MessageCircle className="h-8 w-8 text-terracotta" />
             <h2 className="mt-3 font-script text-3xl font-bold text-foreground">WhatsApp</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Para pedidos, orçamentos e combinações de frete e Pix. Toque para abrir a conversa.
+              Para pedidos, orçamentos e combinações de frete e Pix. Toque e responda rapidinho
+              antes de ir para a conversa.
             </p>
-          </a>
+          </WhatsappQuestionnaireButton>
         ) : (
           <div className="rounded-3xl border bg-card p-6">
             <MessageCircle className="h-8 w-8 text-terracotta" />

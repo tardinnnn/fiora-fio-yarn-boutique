@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildContactWhatsappMessage,
   buildCustomRequestMessage,
   buildWhatsappMessage,
   formatOrderCode,
@@ -56,6 +57,33 @@ describe("pedido pelo WhatsApp", () => {
     expect(hasWhatsappConfigured("55119")).toBe(false);
     expect(hasWhatsappConfigured("(11) 98765-4321")).toBe(true);
   });
+  it("monta a mensagem de contato com as respostas do questionário", () => {
+    const msg = buildContactWhatsappMessage({
+      name: "Bia",
+      intent: "encomenda",
+      interest: "Hello Kitty de vestido rosa",
+      deadline: "Em até 15 dias",
+      city: "Curitiba",
+    });
+    expect(msg).toContain("Pedir uma encomenda personalizada");
+    expect(msg).toContain("Hello Kitty de vestido rosa");
+    expect(msg).toContain("Em até 15 dias");
+    expect(msg).toContain("Curitiba");
+  });
+
+  it("omite campos vazios do questionário de contato", () => {
+    const msg = buildContactWhatsappMessage({
+      name: "Bia",
+      intent: "comprar",
+      interest: "",
+      deadline: "",
+      city: "",
+    });
+    expect(msg).toContain("Comprar uma peça da loja");
+    expect(msg).not.toContain("interesse");
+    expect(msg).not.toContain("Prazo");
+  });
+
   it("monta a mensagem de encomenda personalizada com o link da referência", () => {
     const msg = buildCustomRequestMessage({
       name: "Bia",
