@@ -11,6 +11,7 @@ import { ThreadDivider } from "@/components/ThreadDivider";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart-context";
 import { toast } from "sonner";
+import { ATELIER_PHOTOS } from "@/lib/atelier-photos";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -206,6 +207,18 @@ function Index() {
               </Button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <ThreadDivider />
+      {/* GALERIA REAL */}
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Direto do ateliê</h2>
+        <p className="mt-2 text-center text-sm text-muted-foreground">Peças reais feitas à mão pela Ana, ponto por ponto 🧶</p>
+        <div className="mt-10 columns-2 gap-4 md:columns-3 lg:columns-4">
+          {ATELIER_PHOTOS.map((src, idx) => (
+            <img key={src} src={src} alt={`Peça de crochê feita à mão pela Fiora Fio ${idx + 1}`} loading="lazy" decoding="async" className="mb-4 w-full break-inside-avoid rounded border bg-card" />
+          ))}
         </div>
       </section>
 
