@@ -10,10 +10,10 @@ lerna-debug.log*
 node_modules
 dist
 
-# Env local (chaves ficam fora do repo)
-.env
-.env.*
-!.env.example
+# Segredos locais nunca entram. Exceção: o .env versionado contém somente a
+# chave publicável do Supabase (o build do Lovable depende dele) — ver o cabeçalho no arquivo.
+.env.local
+.env.*.local
 package-lock.json
 dist-ssr
 .output
