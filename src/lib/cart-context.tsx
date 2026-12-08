@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import type { CartItem, ProductItem, SelectedVariants, StoreSettings } from "./fiora";
+import type { CartItem, ProductItem, PublicStoreSettings, SelectedVariants } from "./fiora";
 import { computeVariantPrice } from "./fiora";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicSettingsFn } from "./admin.functions";
 
 const STORAGE_KEY = "fiora_fio_cart_v1";
 
@@ -15,8 +15,13 @@ interface CartContextValue {
   items: CartItem[];
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  settings: StoreSettings;
-  addItem: (product: ProductItem, quantity?: number, variants?: SelectedVariants, origin?: { x: number; y: number }) => void;
+  settings: PublicStoreSettings;
+  addItem: (
+    product: ProductItem,
+    quantity?: number,
+    variants?: SelectedVariants,
+    origin?: { x: number; y: number },
+  ) => void;
   updateQty: (key: string, qty: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -27,13 +32,37 @@ interface CartContextValue {
   flyingYarns: FlyingYarn[];
 }
 
-const DEFAULT_SETTINGS: StoreSettings = {
+const DEFAULT_SETTINGS: PublicStoreSettings = {
   free_shipping_threshold: 250,
-  origin_cep: "01001000",
-  agenda_open: true,
-  promo_banner: "Frete grátis acima de R$ 250 🧶💗",
-  whatsapp: "5511999999999",
+  // Falha fechada até a leitura do servidor responder: encomenda não libera no escuro.
+  agenda_open: false,
+  promo_banner: "",
+  whatsapp: "",
+  ready: false,
 };
+
+function sanitizeStoredCart(raw: string | null): CartItem[] {
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((i): i is CartItem => {
+      if (!i || typeof i !== "object") return false;
+      const c = i as Partial<CartItem>;
+      return (
+        typeof c.productId === "string" &&
+        typeof c.name === "string" &&
+        typeof c.unitPrice === "number" &&
+        Number.isFinite(c.unitPrice) &&
+        typeof c.quantity === "number" &&
+        c.quantity > 0
+      );
+    })
+    .map((i) => ({
+      ...i,
+      variants: i.variants && typeof i.variants === "object" ? i.variants : {},
+    }));
+}
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -41,17 +70,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<PublicStoreSettings>(DEFAULT_SETTINGS);
   const [pulseCount, setPulseCount] = useState(0);
   const [flyingYarns, setFlyingYarns] = useState<FlyingYarn[]>([]);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CartItem[];
-        if (Array.isArray(parsed)) setItems(parsed);
-      }
+      setItems(sanitizeStoredCart(localStorage.getItem(STORAGE_KEY)));
     } catch {
       // ignore corrupted storage
     }
@@ -68,34 +93,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated]);
 
   useEffect(() => {
-    supabase
-      .from("store_settings")
-      .select("free_shipping_threshold, agenda_open, promo_banner, whatsapp")
-      .eq("id", 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          setSettings({
-            free_shipping_threshold: Number(data.free_shipping_threshold ?? 250),
-            origin_cep: DEFAULT_SETTINGS.origin_cep,
-            agenda_open: Boolean(data.agenda_open),
-            promo_banner: data.promo_banner ?? "",
-            whatsapp: data.whatsapp ?? "5511999999999",
-          });
-        }
+    let cancelled = false;
+    getPublicSettingsFn()
+      .then((data) => {
+        if (!cancelled) setSettings({ ...data, ready: true });
+      })
+      .catch(() => {
+        if (!cancelled) setSettings((s) => ({ ...s, ready: true }));
       });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // If agenda closes, remove sob encomenda items from cart automatically
+  // Se a agenda fechar, remove sob encomenda da cestinha (só depois que a leitura respondeu).
   useEffect(() => {
-    if (!settings.agenda_open) {
+    if (settings.ready && !settings.agenda_open) {
       setItems((prev) => prev.filter((i) => i.availability !== "encomenda"));
     }
-  }, [settings.agenda_open]);
+  }, [settings.ready, settings.agenda_open]);
 
   const addItem = useCallback(
-    (product: ProductItem, quantity = 1, variants: SelectedVariants = {}, origin?: { x: number; y: number }) => {
-      if (product.availability === "encomenda" && !settings.agenda_open) return;
+    (
+      product: ProductItem,
+      quantity = 1,
+      variants: SelectedVariants = {},
+      origin?: { x: number; y: number },
+    ) => {
+      if (product.availability === "encomenda" && (!settings.ready || !settings.agenda_open))
+        return;
       const unitPrice = computeVariantPrice(product, variants);
       const key = `${product.id}__${variants.size ?? ""}__${variants.color ?? ""}__${variants.keyring ? "1" : "0"}`;
 
@@ -115,12 +141,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
             productId: product.id,
             slug: product.slug,
             name: product.name,
-            image: product.images[0] ?? "/placeholders/pikachu-amigurumi-1.svg",
+            image: product.images[0] ?? "",
             unitPrice,
             quantity,
             availability: product.availability,
             stock: product.stock,
             variants,
+            productionDays:
+              product.availability === "encomenda" ? product.production_days : undefined,
           },
         ];
       });
@@ -135,7 +163,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       setIsOpen(true);
     },
-    [settings.agenda_open],
+    [settings.agenda_open, settings.ready],
   );
 
   const updateQty = useCallback((key: string, qty: number) => {

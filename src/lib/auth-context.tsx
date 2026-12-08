@@ -56,7 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const exists = wishlistIds.includes(productId);
       if (exists) {
         setWishlistIds((prev) => prev.filter((id) => id !== productId));
-        await supabase.from("wishlists").delete().eq("user_id", user.id).eq("product_id", productId);
+        await supabase
+          .from("wishlists")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("product_id", productId);
       } else {
         setWishlistIds((prev) => [...prev, productId]);
         await supabase.from("wishlists").insert({ user_id: user.id, product_id: productId });

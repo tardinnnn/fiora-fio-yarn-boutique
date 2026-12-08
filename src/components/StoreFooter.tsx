@@ -1,12 +1,17 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Instagram, MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
+import { hasWhatsappConfigured, whatsappUrl as buildWhatsappUrl } from "@/lib/whatsapp";
 
 export function StoreFooter() {
   const { settings } = useCart();
-  const whatsappUrl = `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onProductPage = pathname.startsWith("/produto/");
+  const whatsappConfigured = hasWhatsappConfigured(settings.whatsapp);
+  const whatsappUrl = buildWhatsappUrl(
+    settings.whatsapp,
     "Oi Ana! Vim pelo site da Fiora Fio 🧶💗",
-  )}`;
+  );
 
   return (
     <>
@@ -17,7 +22,8 @@ export function StoreFooter() {
               <span className="font-display text-3xl text-terracotta">FIORA FIO</span>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
-              Amigurumis, roupas e acessórios em crochê feitos à mão com muito carinho por Ana Beatriz (@aana._.bia). 💗✨
+              Amigurumis, roupas e acessórios em crochê feitos à mão com muito carinho por Ana
+              Beatriz (@aana._.bia). 💗✨
             </p>
             <div className="mt-4 flex gap-3">
               <a
@@ -35,7 +41,11 @@ export function StoreFooter() {
             <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Loja</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link to="/loja" search={{ colecao: undefined, categoria: undefined, busca: undefined }} className="hover:text-terracotta">
+                <Link
+                  to="/loja"
+                  search={{ colecao: undefined, categoria: undefined, busca: undefined }}
+                  className="hover:text-terracotta"
+                >
                   Todos os produtos
                 </Link>
               </li>
@@ -53,7 +63,9 @@ export function StoreFooter() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Institucional</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+              Institucional
+            </h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/sobre" className="hover:text-terracotta">
@@ -79,7 +91,9 @@ export function StoreFooter() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">Políticas & Contato</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+              Políticas & Contato
+            </h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/privacidade" className="hover:text-terracotta">
@@ -105,7 +119,9 @@ export function StoreFooter() {
       </footer>
 
       {/* Floating WhatsApp / Instagram button */}
-      <div className="floating-contact fixed bottom-5 right-5 z-30 flex flex-col gap-2">
+      <div
+        className={`floating-contact fixed right-5 z-30 flex flex-col gap-2 ${onProductPage ? "bottom-24 md:bottom-5" : "bottom-5"}`}
+      >
         <a
           href="https://instagram.com/fiorafio_"
           target="_blank"
@@ -115,15 +131,17 @@ export function StoreFooter() {
         >
           <Instagram className="h-5 w-5" />
         </a>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="WhatsApp Fiora Fio"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-sage text-primary-foreground shadow-lg transition-transform hover:scale-105"
-        >
-          <MessageCircle className="h-6 w-6" />
-        </a>
+        {whatsappConfigured && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp Fiora Fio"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-sage text-primary-foreground shadow-lg transition-transform hover:scale-105"
+          >
+            <MessageCircle className="h-6 w-6" />
+          </a>
+        )}
       </div>
     </>
   );

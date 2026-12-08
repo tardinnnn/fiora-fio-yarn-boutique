@@ -9,6 +9,12 @@ lerna-debug.log*
 
 node_modules
 dist
+
+# Env local (chaves ficam fora do repo)
+.env
+.env.*
+!.env.example
+package-lock.json
 dist-ssr
 .output
 .vinxi

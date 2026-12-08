@@ -1,16 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { CollectionItem, ProductItem } from "@/lib/fiora";
-import { formatBRL } from "@/lib/fiora";
 import { ProductCard } from "@/components/ProductCard";
 import { ThreadsHero } from "@/components/threads/ThreadsHero";
 import { ThreadDivider } from "@/components/ThreadDivider";
 import { Button } from "@/components/ui/button";
-import { useCart } from "@/lib/cart-context";
-import { toast } from "sonner";
 import { ATELIER_PHOTOS } from "@/lib/atelier-photos";
 
 export const Route = createFileRoute("/")({
@@ -19,7 +15,8 @@ export const Route = createFileRoute("/")({
       { title: "Fiora Fio — Amigurumis e Crochê Geek Feitos à Mão" },
       {
         name: "description",
-        content: "Loja artesanal de crochê por Ana Beatriz: amigurumis de Pokémon, animes, games, bolsas e presentes feitos à mão com carinho.",
+        content:
+          "Loja artesanal de crochê por Ana Beatriz: amigurumis de Pokémon, animes, games, bolsas e presentes feitos à mão com carinho.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,6 +25,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Amigurumis, roupas e acessórios feitos à mão, ponto por ponto.",
       },
+      ...(ATELIER_PHOTOS[0] ? [{ property: "og:image", content: ATELIER_PHOTOS[0] }] : []),
+      ...(ATELIER_PHOTOS[0] ? [{ name: "twitter:image", content: ATELIER_PHOTOS[0] }] : []),
     ],
   }),
   component: Index,
@@ -41,21 +40,18 @@ const MANIFESTO_WORDS =
 const STEPS = [
   { num: "01", title: "Escolha", desc: "Explore pronta entrega ou personalize sua peça." },
   { num: "02", title: "Monte sua cestinha", desc: "Junte suas peças favoritas na cestinha." },
-  { num: "03", title: "Finalize no WhatsApp", desc: "Seu pedido vai prontinho para a Ana pelo WhatsApp." },
+  {
+    num: "03",
+    title: "Finalize no WhatsApp",
+    desc: "Seu pedido vai prontinho para a Ana pelo WhatsApp.",
+  },
   { num: "04", title: "Pague via Pix e receba", desc: "Combine frete e Pix e receba com carinho." },
 ];
 
 const FEEDBACKS: { image: string; alt: string }[] = [];
 
-const EVENTS = [
-  { title: "Feira Geek de Outono", caption: "Estande cheio de Pokémons e sorrisos ⚡", rotate: "-3deg" },
-  { title: "Festival Anime Local", caption: "Primeira aparição da Bolsa Lua & Estrela 🌙", rotate: "2.5deg" },
-  { title: "Encontro de Artesãs", caption: "Novelos, café e muito crochê ao vivo 🧶", rotate: "-2deg" },
-];
-
 function Index() {
   const reduced = useReducedMotion();
-  const { addItem } = useCart();
 
   const { data: collections = [] } = useQuery({
     queryKey: ["collections"],
@@ -72,14 +68,14 @@ function Index() {
         .from("products")
         .select("*")
         .eq("active", true)
+        .eq("featured", true)
         .order("sold_count", { ascending: false })
-        .limit(12);
+        .limit(8);
       return (data ?? []) as unknown as ProductItem[];
     },
   });
 
-  const featuredProducts = products.filter((p) => p.featured).slice(0, 8);
-  const cosmicBag = products.find((p) => p.slug === "bolsa-lua-estrela");
+  const featuredProducts = products;
 
   return (
     <div className="editorial-home relative overflow-x-clip">
@@ -133,10 +129,22 @@ function Index() {
                 search={{ colecao: col.slug, categoria: undefined, busca: undefined }}
                 className="collection-tile flex h-full flex-col justify-between border p-6 transition-colors hover:text-primary"
               >
-                <span className="text-4xl">{col.emoji}</span>
+                {col.image_url ? (
+                  <img
+                    src={col.image_url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="mb-4 h-32 w-full rounded object-cover"
+                  />
+                ) : (
+                  <span className="text-4xl">{col.emoji}</span>
+                )}
                 <div className="mt-6">
                   <h3 className="text-xl font-bold text-foreground">{col.name}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">{col.description}</p>
+                  {col.description && (
+                    <p className="mt-1 text-xs text-muted-foreground">{col.description}</p>
+                  )}
                 </div>
               </Link>
             </motion.div>
@@ -145,79 +153,46 @@ function Index() {
       </section>
 
       <ThreadDivider />
-      {/* 4. MAIS VENDIDOS / PRONTA ENTREGA */}
-      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="font-display text-4xl text-terracotta md:text-6xl">Mais Vendidos & Pronta Entrega</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Peças queridinhas prontas para ir pra sua casa</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredProducts.map((prod) => (
-            <ProductCard key={prod.id} product={prod} />
-          ))}
-        </div>
-      </section>
-
-      {/* 5. CENA BRILHO CÓSMICO */}
-      <section className="cosmic-feature relative my-12 overflow-hidden py-20">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
-          <motion.div
-            initial={reduced ? false : { y: 30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="mx-auto max-w-sm"
-          >
-            <img
-              src="/placeholders/bolsa-lua-estrela-1.svg"
-              alt="Bolsa Lua e Estrela"
-              className="rounded-3xl border border-blush/30 shadow-2xl"
-            />
-          </motion.div>
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blush/20 px-3 py-1 text-xs font-bold text-blush">
-              <Sparkles className="h-3.5 w-3.5" /> Edição Brilho Cósmico
-            </span>
-            <h2 className="mt-4 font-display text-5xl text-cream md:text-7xl">Bolsa Lua & Estrela</h2>
-            <p className="mt-4 text-base text-cream/80">
-              Feita em fio azul-noite profundo com estrelinhas penduradas à mão. A companheira perfeita para noites mágicas e eventos geek.
-            </p>
-            <p className="cosmic-price mt-4 text-2xl font-medium">
-              {cosmicBag ? formatBRL(cosmicBag.price) : "R$ 169,90"}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {cosmicBag && (
-                <Button
-                  size="lg"
-                  variant="editorial"
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    addItem(cosmicBag, 1, {}, { x: rect.left, y: rect.top });
-                    toast.success("Bolsa Lua & Estrela adicionada ao carrinho! 🌙");
-                  }}
-                >
-                  <ShoppingBag className="mr-2 h-4 w-4" /> Comprar agora
-                </Button>
-              )}
-              <Button size="lg" variant="editorialOutline" asChild>
-                <Link to="/produto/$slug" params={{ slug: "bolsa-lua-estrela" }}>
-                  Ver detalhes
-                </Link>
-              </Button>
+      {/* 4. QUERIDINHAS EM DESTAQUE */}
+      {featuredProducts.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
+          <div className="mb-8 flex items-end justify-between">
+            <div>
+              <h2 className="font-display text-4xl text-terracotta md:text-6xl">
+                Queridinhas do Ateliê
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                As peças em destaque, feitas à mão pela Ana 💗
+              </p>
             </div>
           </div>
-        </div>
-      </section>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredProducts.map((prod) => (
+              <ProductCard key={prod.id} product={prod} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <ThreadDivider />
       {/* GALERIA REAL */}
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Direto do ateliê</h2>
-        <p className="mt-2 text-center text-sm text-muted-foreground">Peças reais feitas à mão pela Ana, ponto por ponto 🧶</p>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">
+          Direto do ateliê
+        </h2>
+        <p className="mt-2 text-center text-sm text-muted-foreground">
+          Peças reais feitas à mão pela Ana, ponto por ponto 🧶
+        </p>
         <div className="mt-10 columns-2 gap-4 md:columns-3 lg:columns-4">
           {ATELIER_PHOTOS.map((src, idx) => (
-            <img key={src} src={src} alt={`Peça de crochê feita à mão pela Fiora Fio ${idx + 1}`} loading="lazy" decoding="async" className="mb-4 w-full break-inside-avoid rounded border bg-card" />
+            <img
+              key={src}
+              src={src}
+              alt={`Peça de crochê feita à mão pela Fiora Fio ${idx + 1}`}
+              loading="lazy"
+              decoding="async"
+              className="mb-4 w-full break-inside-avoid rounded border bg-card"
+            />
           ))}
         </div>
       </section>
@@ -225,7 +200,9 @@ function Index() {
       <ThreadDivider />
       {/* 6. COMO FUNCIONA */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Como Funciona</h2>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">
+          Como Funciona
+        </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-4">
           {STEPS.map((s) => (
             <div key={s.num} className="stitch-border rounded-3xl bg-card p-6 text-center">
@@ -240,7 +217,9 @@ function Index() {
       <ThreadDivider />
       {/* 7. FEEDBACKS <3 */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Feedbacks &lt;3</h2>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">
+          Feedbacks &lt;3
+        </h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEEDBACKS.length === 0 ? (
             <p className="col-span-full rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -248,31 +227,28 @@ function Index() {
             </p>
           ) : (
             FEEDBACKS.map((fb, idx) => (
-              <img key={fb.image} src={fb.image} alt={fb.alt} loading="lazy" className="rounded-2xl border bg-card p-2 shadow-sm" style={{ transform: idx % 2 === 0 ? "rotate(-1.5deg)" : "rotate(1.5deg)" }} />
+              <img
+                key={fb.image}
+                src={fb.image}
+                alt={fb.alt}
+                loading="lazy"
+                className="rounded-2xl border bg-card p-2 shadow-sm"
+                style={{ transform: idx % 2 === 0 ? "rotate(-1.5deg)" : "rotate(1.5deg)" }}
+              />
             ))
           )}
         </div>
       </section>
 
       <ThreadDivider />
-      {/* 8. EVENTOS (POLAROIDS) */}
+      {/* 8. EVENTOS (POLAROIDS REAIS CHEGAM COM AS FOTOS) */}
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">Fiora Fio nos Eventos Geek</h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
-          {EVENTS.map((ev) => (
-            <div
-              key={ev.title}
-              className="rounded-xl border bg-card p-4 pb-8 shadow-md transition-transform hover:scale-105"
-              style={{ transform: `rotate(${ev.rotate})` }}
-            >
-              <div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-secondary/60 text-5xl">
-                🎪🧶
-              </div>
-              <h3 className="mt-4 font-script text-2xl font-bold text-foreground">{ev.title}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{ev.caption}</p>
-            </div>
-          ))}
-        </div>
+        <h2 className="text-center font-display text-4xl text-terracotta md:text-6xl">
+          Fiora Fio nos Eventos Geek
+        </h2>
+        <p className="mx-auto mt-8 max-w-xl rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          Em breve, as polaroids do estande em feiras e eventos geek 🧶💗
+        </p>
       </section>
 
       {/* 9. CTA ENCOMENDA */}

@@ -7,10 +7,20 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
 export function CartDrawer() {
-  const { items, isOpen, setIsOpen, updateQty, removeItem, subtotal, hasCustomItems, settings, flyingYarns } = useCart();
-  const threshold = settings.free_shipping_threshold || 250;
+  const {
+    items,
+    isOpen,
+    setIsOpen,
+    updateQty,
+    removeItem,
+    subtotal,
+    hasCustomItems,
+    settings,
+    flyingYarns,
+  } = useCart();
+  const threshold = settings.free_shipping_threshold ?? 250;
   const remaining = Math.max(0, threshold - subtotal);
-  const progress = Math.min(100, (subtotal / threshold) * 100);
+  const progress = threshold > 0 ? Math.min(100, (subtotal / threshold) * 100) : 100;
 
   return (
     <>
@@ -21,7 +31,12 @@ export function CartDrawer() {
             <motion.div
               key={y.id}
               initial={{ x: y.x, y: y.y, scale: 1.2, opacity: 1 }}
-              animate={{ x: typeof window !== "undefined" ? window.innerWidth - 56 : 900, y: 24, scale: 0.4, opacity: 0.2 }}
+              animate={{
+                x: typeof window !== "undefined" ? window.innerWidth - 56 : 900,
+                y: 24,
+                scale: 0.4,
+                opacity: 0.2,
+              }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="fixed left-0 top-0 text-2xl drop-shadow"
@@ -83,7 +98,10 @@ export function CartDrawer() {
               {hasCustomItems && (
                 <div className="mx-5 mt-3 flex items-start gap-2 rounded-xl border border-blush/50 bg-blush/15 p-3 text-xs text-foreground">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
-                  <span>Seu pedido será enviado completo quando todas as peças sob encomenda estiverem prontas.</span>
+                  <span>
+                    Seu pedido será enviado completo quando todas as peças sob encomenda estiverem
+                    prontas.
+                  </span>
                 </div>
               )}
 
@@ -92,9 +110,14 @@ export function CartDrawer() {
                   <div className="flex h-56 flex-col items-center justify-center text-center">
                     <span className="mb-3 text-5xl">🧶</span>
                     <p className="font-semibold text-foreground">Seu carrinho está vazio</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Que tal adotar um amigurumi feito à mão?</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Que tal adotar um amigurumi feito à mão?
+                    </p>
                     <Button asChild className="mt-4" onClick={() => setIsOpen(false)}>
-                      <Link to="/loja" search={{ colecao: undefined, categoria: undefined, busca: undefined }}>
+                      <Link
+                        to="/loja"
+                        search={{ colecao: undefined, categoria: undefined, busca: undefined }}
+                      >
                         Ver a loja
                       </Link>
                     </Button>
@@ -102,7 +125,10 @@ export function CartDrawer() {
                 ) : (
                   <ul className="space-y-3">
                     {items.map((item) => (
-                      <li key={item.key} className="flex gap-3 rounded-2xl border bg-background/70 p-3">
+                      <li
+                        key={item.key}
+                        className="flex gap-3 rounded-2xl border bg-background/70 p-3"
+                      >
                         <img
                           src={item.image}
                           alt={item.name}
@@ -121,7 +147,15 @@ export function CartDrawer() {
                                 {item.name}
                               </Link>
                               {formatVariantSummary(item.variants) && (
-                                <p className="text-xs text-muted-foreground">{formatVariantSummary(item.variants)}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {formatVariantSummary(item.variants)}
+                                </p>
+                              )}
+                              {item.availability === "encomenda" && (
+                                <p className="text-xs font-semibold text-terracotta">
+                                  Sob encomenda
+                                  {item.productionDays ? ` · Produção: ${item.productionDays}` : ""}
+                                </p>
                               )}
                             </div>
                             <button
@@ -170,6 +204,9 @@ export function CartDrawer() {
                     <span>Subtotal</span>
                     <span className="text-terracotta">{formatBRL(subtotal)}</span>
                   </div>
+                  <p className="mb-3 rounded-xl bg-secondary/60 p-2.5 text-xs">
+                    O frete e o pagamento (Pix) são combinados no WhatsApp 💬
+                  </p>
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="outline" asChild onClick={() => setIsOpen(false)}>
                       <Link to="/carrinho">Ver carrinho</Link>

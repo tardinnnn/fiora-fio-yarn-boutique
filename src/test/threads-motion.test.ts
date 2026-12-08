@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { THREADS, springStep, tiltOffset, orientationTilt, pointerForce, waveAt, scrollEnergy, visiblePoints } from "@/components/threads/motion";
+import {
+  THREADS,
+  springStep,
+  tiltOffset,
+  orientationTilt,
+  pointerForce,
+  waveAt,
+  scrollEnergy,
+  visiblePoints,
+} from "@/components/threads/motion";
 const wave = { y: 30, a: 10, f: 0.002, f2: 0.005, s: 0.3, ph: 1, d: 0 };
 describe("fios do protótipo", () => {
   it("usa espaçamento de 30px no computador e 24px no celular", () => {
-    expect(THREADS.spacing).toBe(30); expect(THREADS.mobileSpacing).toBe(24);
+    expect(THREADS.spacing).toBe(30);
+    expect(THREADS.mobileSpacing).toBe(24);
   });
   it("usa raio de afastamento de 130px e 90px", () => {
     expect(pointerForce(130, 0, 0, 0, THREADS.radius, 0)).toBe(0);
@@ -28,7 +38,8 @@ describe("fios do protótipo", () => {
     expect(orientationTilt(0, 15, -90)).toBe(-0.5);
   });
   it("limita a densidade a 2 e a entrada a 1.8 segundos", () => {
-    expect(THREADS.maxDpr).toBe(2); expect(THREADS.entranceMs).toBe(1800);
+    expect(THREADS.maxDpr).toBe(2);
+    expect(THREADS.entranceMs).toBe(1800);
     expect(visiblePoints(100, 0, 0)).toBe(0);
     expect(visiblePoints(100, 900, 0.35)).toBe(45);
     expect(visiblePoints(100, 1800, 0.35)).toBe(100);

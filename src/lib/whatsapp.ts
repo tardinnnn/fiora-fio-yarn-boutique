@@ -47,3 +47,35 @@ export function buildWhatsappMessage(o: {
 export function whatsappUrl(phone: string, text: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 }
+
+export function hasWhatsappConfigured(phone: string | null | undefined): boolean {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+export interface CustomRequestMessageInput {
+  name: string;
+  contact: string;
+  reference: string;
+  size: string;
+  color: string;
+  deadline: string;
+  imageLink: string;
+  notes: string;
+}
+
+export function buildCustomRequestMessage(o: CustomRequestMessageInput): string {
+  const lines = [
+    "Oi, Fiora Fio! 🧶💗 Quero uma peça personalizada:",
+    "",
+    `👤 Nome: ${o.name}`,
+    `💬 Contato: ${o.contact}`,
+    `✨ Ideia/personagem: ${o.reference}`,
+    o.size ? `📏 Tamanho: ${o.size}` : null,
+    o.color ? `🎨 Cores: ${o.color}` : null,
+    o.deadline ? `🗓️ Prazo desejado: ${o.deadline}` : null,
+    o.imageLink ? `🖼️ Imagem de referência: ${o.imageLink}` : null,
+    o.notes ? `📝 Obs.: ${o.notes}` : null,
+  ].filter((l): l is string => Boolean(l));
+  return lines.join("\n");
+}

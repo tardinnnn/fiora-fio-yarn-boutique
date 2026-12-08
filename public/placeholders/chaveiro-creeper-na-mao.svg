@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
-  <rect width="600" height="600" fill="#EFE6DD"/>
-  <rect x="24" y="24" width="552" height="552" rx="36" fill="none" stroke="#E8A0A8" stroke-width="3" stroke-dasharray="10 8" opacity="0.65"/>
-  <circle cx="300" cy="265" r="135" fill="#8BB87A" opacity="0.22"/>
-  <circle cx="300" cy="265" r="96" fill="#8BB87A" opacity="0.35"/>
-  <text x="300" y="295" text-anchor="middle" font-size="112">💚</text>
-  <text x="300" y="455" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#5A3E36" font-weight="600">Creeper</text>
-  <text x="300" y="495" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#5A3E36" opacity="0.72">Foto na mão (escala real) • Fiora Fio</text>
-</svg>

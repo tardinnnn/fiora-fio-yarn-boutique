@@ -1,16 +1,18 @@
 # Roadmap — Fiora Fio (pedido do prompt.txt, aprovado)
-- [x] Produtos e coleções de exemplo cadastrados
-- [x] Páginas institucionais (texto provisório)
-- [ ] /encomenda com formulário que envia ao WhatsApp + imagem de referência
-- [ ] Painel /admin completo (produtos, pedidos, feedbacks, eventos, configurações)
-- [x] Depoimentos inventados removidos (mural aguarda upload no admin)
-- [ ] WhatsApp configurável no admin; polaroids nos eventos
+
+- [x] Produtos e coleções de exemplo cadastrados — **33 peças ainda com nome/preço provisórios no banco (P2, depende da Ana)**
+- [x] Páginas institucionais com conteúdo real
+- [x] /encomenda com formulário que envia ao WhatsApp + link de imagem de referência (sem upload de arquivo)
+- [x] Painel /admin completo (produtos, coleções, pedidos, orçamentos, configurações)
+- [x] Depoimentos inventados removidos (mural aguarda prints reais — precisa de tabela no Lovable)
+- [x] WhatsApp configurável no admin; leitura pública via servidor (sem número provisório embutido)
 - [x] Compra pelo WhatsApp na cestinha (checkout e /conta redirecionam)
-- [ ] Botão desativado + aviso "Encomendas fechadas no momento" com agenda fechada
-- [ ] Redesign cinematográfico "Ponto por ponto"
-- [x] Abertura 3D "Dentro do Novelo" (prompt-8)
-
-- [x] Visual cartoon pastel da abertura (prompt-10), preservando roteiro e loja
-
+- [x] Botão desativado + aviso "Encomendas fechadas no momento" com agenda fechada (cliente + servidor)
+- [ ] Redesign cinematográfico "Ponto por ponto" — substituído pelo estilo editorial vigente
+- [x] Abertura 3D "Dentro do Novelo" (prompt-8) — substituída
+- [x] Visual cartoon pastel da abertura (prompt-10) — substituído
 - [x] Abertura editorial com fios em canvas, interações e estilo unificado (prompt-12)
 - [x] Portar o protótipo recebido: composição, curvas, cursor e inclinação
+- [ ] Bolsa Lua & Estrela: aguardando foto real da peça para criar o produto e voltar a seção na home
+- [ ] Identificar as 33 peças do ateliê (nome/categoria/coleção reais) a partir das fotos
+- [ ] Feedbacks e polaroids de eventos: aguardando fotos reais + tabelas no Lovable

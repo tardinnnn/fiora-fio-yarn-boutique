@@ -1,6 +1,8 @@
 import type { Json } from "@/integrations/supabase/types";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { formatVariantSummary } from "@/lib/fiora";
+import { hasWhatsappConfigured } from "@/lib/whatsapp";
 
 const Schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -12,7 +14,11 @@ const Schema = z.object({
       z.object({
         productId: z.string().uuid(),
         quantity: z.number().int().positive().max(50),
-        variants: z.object({ size: z.string().optional(), color: z.string().optional(), keyring: z.boolean().optional() }),
+        variants: z.object({
+          size: z.string().optional(),
+          color: z.string().optional(),
+          keyring: z.boolean().optional(),
+        }),
       }),
     )
     .min(1)
@@ -20,29 +26,84 @@ const Schema = z.object({
 });
 
 export const createWhatsappOrderFn = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => Schema.parse(d))
+  .validator((d: unknown) => Schema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const ids = [...new Set(data.items.map((i) => i.productId))];
-    const { data: products } = await supabaseAdmin.from("products").select("*").in("id", ids).eq("active", true);
-    if (!products?.length) throw new Error("Produtos não encontrados.");
+
+    const { data: settings } = await supabaseAdmin
+      .from("store_settings")
+      .select("whatsapp, agenda_open")
+      .eq("id", 1)
+      .maybeSingle();
+    const whatsapp = settings?.whatsapp ?? "";
+    if (!hasWhatsappConfigured(whatsapp)) {
+      throw new Error(
+        "A loja ainda não configurou o WhatsApp. Fale com a Ana pelo Instagram @fiorafio_ 💗",
+      );
+    }
+    const agendaOpen = Boolean(settings?.agenda_open);
+
+    // Agrupa duplicatas (mesmo produto + mesma variação) antes de validar estoque.
+    const grouped = new Map<string, (typeof data.items)[number]>();
+    for (const it of data.items) {
+      const key = `${it.productId}__${it.variants.size ?? ""}__${it.variants.color ?? ""}__${it.variants.keyring ? "1" : "0"}`;
+      const prev = grouped.get(key);
+      grouped.set(key, prev ? { ...prev, quantity: prev.quantity + it.quantity } : { ...it });
+    }
+    const items = [...grouped.values()];
+
+    const ids = [...new Set(items.map((i) => i.productId))];
+    const { data: products, error: productsError } = await supabaseAdmin
+      .from("products")
+      .select("*")
+      .in("id", ids)
+      .eq("active", true);
+    if (productsError) throw new Error("Não foi possível conferir sua cestinha. Tente de novo.");
+    const byId = new Map((products ?? []).map((p) => [p.id, p]));
 
     let subtotal = 0;
     let hasCustom = false;
     const lines = [];
-    for (const it of data.items) {
-      const p = products.find((x) => x.id === it.productId);
-      if (!p) continue;
-      let unit = p.promo_price != null && Number(p.promo_price) > 0 ? Number(p.promo_price) : Number(p.price);
-      const opts = (p.options ?? {}) as { sizes?: { label: string; delta: number }[]; colors?: { label: string; delta: number }[]; keyring?: number };
-      const s = opts.sizes?.find((x) => x.label === it.variants.size);
-      if (s) unit += Number(s.delta);
-      const c = opts.colors?.find((x) => x.label === it.variants.color);
-      if (c) unit += Number(c.delta);
-      if (it.variants.keyring && typeof opts.keyring === "number") unit += opts.keyring;
+    for (const it of items) {
+      const p = byId.get(it.productId);
+      if (!p) {
+        throw new Error(
+          "Algum item da cestinha não está mais disponível. Remova-o e tente de novo.",
+        );
+      }
+      if (p.availability === "encomenda") {
+        hasCustom = true;
+        if (!agendaOpen) throw new Error("Encomendas fechadas no momento.");
+      }
+      if (p.availability === "pronta" && it.quantity > Number(p.stock ?? 0)) {
+        throw new Error(`“${p.name}” tem só ${p.stock} em estoque. Ajuste a quantidade.`);
+      }
+      let unit =
+        p.promo_price != null && Number(p.promo_price) > 0
+          ? Number(p.promo_price)
+          : Number(p.price);
+      const opts = (p.options ?? {}) as {
+        sizes?: { label: string; delta: number }[];
+        colors?: { label: string; delta: number }[];
+        keyring?: number;
+      };
+      if (it.variants.size) {
+        const s = opts.sizes?.find((x) => x.label === it.variants.size);
+        if (!s) throw new Error(`Tamanho indisponível para “${p.name}”. Escolha outro tamanho.`);
+        unit += Number(s.delta);
+      }
+      if (it.variants.color) {
+        const c = opts.colors?.find((x) => x.label === it.variants.color);
+        if (!c) throw new Error(`Cor indisponível para “${p.name}”. Escolha outra cor.`);
+        unit += Number(c.delta);
+      }
+      if (it.variants.keyring) {
+        if (typeof opts.keyring !== "number")
+          throw new Error(`“${p.name}” não tem opção de chaveiro.`);
+        unit += opts.keyring;
+      }
       unit = Number(unit.toFixed(2));
       subtotal += unit * it.quantity;
-      if (p.availability === "encomenda") hasCustom = true;
       lines.push({ p, it, unit });
     }
     subtotal = Number(subtotal.toFixed(2));
@@ -63,7 +124,7 @@ export const createWhatsappOrderFn = createServerFn({ method: "POST" })
       .single();
     if (error || !order) throw new Error("Não foi possível registrar o pedido.");
 
-    await supabaseAdmin.from("order_items").insert(
+    const { error: itemsError } = await supabaseAdmin.from("order_items").insert(
       lines.map(({ p, it, unit }) => ({
         order_id: order.id,
         product_id: p.id,
@@ -75,15 +136,21 @@ export const createWhatsappOrderFn = createServerFn({ method: "POST" })
         availability: p.availability,
       })),
     );
-    const { data: settings } = await supabaseAdmin.from("store_settings").select("whatsapp").eq("id", 1).maybeSingle();
+    if (itemsError) {
+      await supabaseAdmin.from("orders").delete().eq("id", order.id);
+      throw new Error(
+        "Não foi possível registrar o pedido. Sua cestinha foi mantida — tente de novo.",
+      );
+    }
 
     return {
       number: order.number,
       subtotal,
-      whatsapp: settings?.whatsapp ?? "",
+      whatsapp,
       lines: lines.map(({ p, it, unit }) => ({
         productId: p.id,
         name: p.name,
+        variant: formatVariantSummary(it.variants),
         quantity: it.quantity,
         lineTotal: Number((unit * it.quantity).toFixed(2)),
         productionDays: p.availability === "encomenda" ? p.production_days : null,

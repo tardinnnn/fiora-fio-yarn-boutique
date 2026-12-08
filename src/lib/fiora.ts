@@ -38,20 +38,25 @@ export interface ProductItem {
   featured: boolean;
   sold_count: number;
   active: boolean;
+  created_at?: string;
 }
 
 export interface StoreSettings {
   free_shipping_threshold: number;
-  origin_cep: string;
   agenda_open: boolean;
   promo_banner: string;
   whatsapp: string;
 }
 
+/** Configurações públicas vindas do servidor (sem origin_cep). `ready` só vira true após a leitura responder. */
+export interface PublicStoreSettings extends StoreSettings {
+  ready: boolean;
+}
+
 export interface SelectedVariants {
-  size?: string;
-  color?: string;
-  keyring?: boolean;
+  size?: string | undefined;
+  color?: string | undefined;
+  keyring?: boolean | undefined;
 }
 
 export interface CartItem {
@@ -65,11 +70,13 @@ export interface CartItem {
   availability: string;
   stock: number;
   variants: SelectedVariants;
+  productionDays?: string | undefined;
 }
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
-  aguardando_pagamento: "Aguardando pagamento",
-  pagamento_confirmado: "Pagamento confirmado",
+  enviado_whatsapp: "Novo",
+  aguardando_pagamento: "Combinado",
+  pagamento_confirmado: "Pago",
   em_producao: "Em produção 🧶",
   pronto: "Pronto",
   enviado: "Enviado",
@@ -101,7 +108,9 @@ export function formatBRL(value: number): string {
 }
 
 export function getEffectiveBasePrice(product: Pick<ProductItem, "price" | "promo_price">): number {
-  return product.promo_price != null && product.promo_price > 0 ? Number(product.promo_price) : Number(product.price);
+  return product.promo_price != null && product.promo_price > 0
+    ? Number(product.promo_price)
+    : Number(product.price);
 }
 
 export function computeVariantPrice(product: ProductItem, selected: SelectedVariants): number {
@@ -129,38 +138,10 @@ export function formatVariantSummary(v: SelectedVariants): string {
   return parts.join(" • ");
 }
 
-export interface ShippingQuote {
-  id: string;
-  label: string;
-  price: number;
-  days: string;
-}
-
-export function calculateShippingOptions(cep: string, subtotal: number, freeThreshold: number): ShippingQuote[] {
-  const clean = cep.replace(/\D/g, "");
-  const firstDigit = Number(clean[0] ?? "0");
-  const distanceFactor = Math.abs(firstDigit - 1);
-  const isFree = subtotal >= freeThreshold;
-  const pacPrice = isFree ? 0 : Number((18.9 + distanceFactor * 3.5).toFixed(2));
-  const sedexPrice = Number((29.9 + distanceFactor * 5.2).toFixed(2));
-  return [
-    {
-      id: "pac",
-      label: isFree ? "Correios PAC (Frete Grátis 🧶)" : "Correios PAC",
-      price: pacPrice,
-      days: `${5 + Math.min(distanceFactor, 5)} a ${8 + Math.min(distanceFactor, 6)} dias úteis`,
-    },
-    {
-      id: "sedex",
-      label: "Correios SEDEX",
-      price: sedexPrice,
-      days: `${2 + Math.min(distanceFactor, 2)} a ${4 + Math.min(distanceFactor, 3)} dias úteis`,
-    },
-    {
-      id: "retirada",
-      label: "Retirada local / entrega em mãos",
-      price: 0,
-      days: "Combinar pelo WhatsApp após confirmação",
-    },
-  ];
+/** Comparação sem caixa/acentos para busca ("peca" encontra "Peça"). */
+export function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }

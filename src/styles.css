@@ -199,9 +199,9 @@
 
 /* Editorial store: unframed sections, quiet rules, restrained typography. */
 body { letter-spacing: 0; }
-.site-header { height: 76px; background: color-mix(in srgb, var(--background) 78%, transparent); backdrop-filter: blur(8px); }
-.store-content { padding-top: 76px; }
-.editorial-header-inner { display: flex; align-items: center; gap: 48px; height: 100%; padding-inline: max(4%, 16px); }
+.site-header { height: auto; min-height: 76px; background: color-mix(in srgb, var(--background) 78%, transparent); backdrop-filter: blur(8px); }
+.store-content { padding-top: var(--site-header-h, 76px); }
+.editorial-header-inner { display: flex; align-items: center; gap: 48px; height: 76px; padding-inline: max(4%, 16px); }
 .editorial-logo { display: flex; align-items: center; gap: 12px; color: var(--foreground); text-decoration: none; flex-shrink: 0; }
 .editorial-logo svg { width: 28px; height: 28px; color: var(--terracotta); flex: none; }
 .editorial-brand { font-family: var(--font-display); font-size: 20px; font-weight: 400; line-height: 1.05; }
@@ -231,7 +231,7 @@ body { letter-spacing: 0; }
 .store-content :is(.rounded-full):not([aria-label]) { border-radius: 2px; }
 footer { background: var(--background); }
 
-.threads-hero { position: relative; height: 100svh; min-height: 600px; margin-top: -76px; display: grid; place-items: center; text-align: center; overflow: hidden; background: var(--background); }
+.threads-hero { position: relative; height: 100svh; min-height: 600px; margin-top: calc(-1 * var(--site-header-h, 76px)); display: grid; place-items: center; text-align: center; overflow: hidden; background: var(--background); }
 .threads-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .threads-copy { position: relative; z-index: 2; padding: 0 20px; width: 100%; max-width: 980px; }
 .threads-copy .editorial-eyebrow { margin: 0 0 18px; }

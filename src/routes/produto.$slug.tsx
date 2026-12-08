@@ -1,47 +1,91 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ShoppingBag, Truck, Heart } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProductItem, SelectedVariants } from "@/lib/fiora";
-import { formatBRL, computeVariantPrice, calculateShippingOptions } from "@/lib/fiora";
+import { formatBRL, computeVariantPrice, getEffectiveBasePrice } from "@/lib/fiora";
 import { useCart } from "@/lib/cart-context";
-import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { ProductCard } from "@/components/ProductCard";
 
+const SITE_URL = "https://fiora-fio-yarn-boutique.lovable.app";
+
 export const Route = createFileRoute("/produto/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Produto — Fiora Fio" },
-      { name: "description", content: "Detalhes do produto artesanal de crochê da Fiora Fio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "Produto — Fiora Fio" },
-      { property: "og:description", content: "Peça feita à mão ponto por ponto." },
-    ],
-  }),
+  loader: async ({ params }) => {
+    const { data } = await supabase
+      .from("products")
+      .select("*")
+      .eq("slug", params.slug)
+      .maybeSingle();
+    return (data ?? null) as unknown as ProductItem | null;
+  },
+  head: ({ loaderData }) => {
+    const p = loaderData;
+    const title = p ? `${p.name} — Fiora Fio` : "Produto — Fiora Fio";
+    const description = p
+      ? p.description?.trim().slice(0, 160) ||
+        `Amigurumi de crochê feito à mão pela Ana — ${p.name}, ponto por ponto 💗`
+      : "Detalhes do produto artesanal de crochê da Fiora Fio.";
+    const image = p?.images?.[0];
+    const price = p ? getEffectiveBasePrice(p) : null;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:type", content: "product" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        ...(image ? [{ property: "og:image", content: image }] : []),
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(image ? [{ name: "twitter:image", content: image }] : []),
+      ],
+      scripts: p
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Product",
+                name: p.name,
+                description,
+                image: p.images ?? [],
+                brand: { "@type": "Brand", name: "Fiora Fio" },
+                offers: {
+                  "@type": "Offer",
+                  url: `${SITE_URL}/produto/${p.slug}`,
+                  priceCurrency: "BRL",
+                  price: price != null ? price.toFixed(2) : undefined,
+                  availability:
+                    p.availability === "pronta"
+                      ? p.stock > 0
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/OutOfStock"
+                      : "https://schema.org/PreOrder",
+                },
+              }),
+            },
+          ]
+        : [],
+    };
+  },
   component: ProdutoPage,
 });
 
 function ProdutoPage() {
-  const { slug } = Route.useParams();
+  const product = Route.useLoaderData();
   const { addItem, settings } = useCart();
-  const { user, wishlistIds, toggleWishlist } = useAuth();
   const [activeImg, setActiveImg] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [qty, setQty] = useState(1);
-  const [cep, setCep] = useState("");
-  const [quotes, setQuotes] = useState<ReturnType<typeof calculateShippingOptions>>([]);
-
-  const { data: product, isLoading } = useQuery({
-    queryKey: ["product", slug],
-    queryFn: async () => {
-      const { data } = await supabase.from("products").select("*").eq("slug", slug).maybeSingle();
-      return (data ?? null) as unknown as ProductItem | null;
-    },
-  });
 
   const { data: related = [] } = useQuery({
     queryKey: ["related", product?.collection_id],
@@ -58,7 +102,6 @@ function ProdutoPage() {
     },
   });
 
-  if (isLoading) return <div className="py-20 text-center text-muted-foreground">Carregando peça...</div>;
   if (!product) {
     return (
       <div className="py-20 text-center">
@@ -73,13 +116,27 @@ function ProdutoPage() {
   }
 
   const price = computeVariantPrice(product, variants);
-  const isCustomClosed = product.availability === "encomenda" && !settings.agenda_open;
+  const isCustomClosed =
+    product.availability === "encomenda" && (!settings.ready || !settings.agenda_open);
   const isOutOfStock = product.availability === "pronta" && product.stock <= 0;
-  const isWished = wishlistIds.includes(product.id);
+  const maxQty = product.availability === "pronta" ? Math.max(1, product.stock || 1) : 99;
+  const needsSize = Boolean(product.options?.sizes?.length);
+  const needsColor = Boolean(product.options?.colors?.length);
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (needsSize && !variants.size) {
+      toast.error("Escolha o tamanho da peça 💗");
+      return;
+    }
+    if (needsColor && !variants.color) {
+      toast.error("Escolha a cor da peça 💗");
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
-    addItem(product, qty, variants, { x: rect.left + rect.width / 2, y: rect.top });
+    addItem(product, Math.min(qty, maxQty), variants, {
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+    });
     toast.success(`${product.name} adicionado ao carrinho! 🧶`);
   };
 
@@ -88,11 +145,33 @@ function ProdutoPage() {
       <div className="grid gap-10 md:grid-cols-2">
         <div>
           <div className="overflow-hidden rounded-3xl border bg-card">
-            <img
-              src={product.images[activeImg] ?? product.images[0] ?? "/placeholders/pikachu-amigurumi-1.svg"}
-              alt={product.name}
-              className="aspect-square w-full object-cover transition-transform duration-300 hover:scale-110"
-            />
+            {(product.images[activeImg] ?? product.images[0]) ? (
+              <button
+                type="button"
+                onClick={() => setZoomed((z) => !z)}
+                aria-label={zoomed ? "Reduzir foto" : "Ampliar foto"}
+                aria-pressed={zoomed}
+                className="block w-full cursor-zoom-in"
+              >
+                <img
+                  src={product.images[activeImg] ?? product.images[0]}
+                  alt={product.name}
+                  width={1000}
+                  height={1000}
+                  fetchPriority="high"
+                  decoding="async"
+                  className={`aspect-square w-full object-cover transition-transform duration-300 ${zoomed ? "scale-150" : "hover:scale-105"}`}
+                />
+              </button>
+            ) : (
+              <span
+                className="flex aspect-square w-full items-center justify-center text-8xl"
+                role="img"
+                aria-label={product.name}
+              >
+                🧶
+              </span>
+            )}
           </div>
           {product.images.length > 1 && (
             <div className="mt-3 flex gap-2">
@@ -100,12 +179,25 @@ function ProdutoPage() {
                 <button
                   key={img}
                   type="button"
-                  onClick={() => setActiveImg(i)}
+                  aria-label={`Foto ${i + 1} de ${product.name}`}
+                  aria-current={activeImg === i}
+                  onClick={() => {
+                    setActiveImg(i);
+                    setZoomed(false);
+                  }}
                   className={`h-16 w-16 overflow-hidden rounded-xl border-2 ${
                     activeImg === i ? "border-terracotta" : "border-transparent"
                   }`}
                 >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
+                  <img
+                    src={img}
+                    alt=""
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -116,29 +208,25 @@ function ProdutoPage() {
           <div className="flex items-center justify-between">
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold ${
-                product.availability === "pronta" ? "bg-sage text-primary-foreground" : "bg-blush text-chocolate"
+                product.availability === "pronta"
+                  ? "bg-sage text-primary-foreground"
+                  : "bg-blush text-chocolate"
               }`}
             >
               {product.availability === "pronta"
                 ? `Pronta entrega (${product.stock} em estoque) • Envio em até 2 dias úteis`
                 : `Sob encomenda • Produção: ${product.production_days} + envio`}
             </span>
-            <button
-              type="button"
-              onClick={() => (user ? toggleWishlist(product.id) : toast.info("Entre na conta para favoritar 💗"))}
-              className="rounded-full border p-2 text-terracotta"
-              aria-label="Favoritar"
-            >
-              <Heart className={`h-4 w-4 ${isWished ? "fill-terracotta" : ""}`} />
-            </button>
           </div>
 
-          <h1 className="mt-3 font-script text-4xl font-bold text-foreground md:text-5xl">{product.name}</h1>
+          <h1 className="mt-3 font-script text-4xl font-bold text-foreground md:text-5xl">
+            {product.name}
+          </h1>
           <p className="mt-2 text-3xl font-extrabold text-terracotta">{formatBRL(price)}</p>
           <p className="mt-4 text-sm leading-relaxed text-foreground/85">{product.description}</p>
           <div className="mt-4 space-y-1 text-xs text-muted-foreground">
             {product.size_cm && <p>📏 Tamanho aproximado: {product.size_cm}</p>}
-            <p>🧶 Materiais: {product.materials}</p>
+            {product.materials && <p>🧶 Materiais: {product.materials}</p>}
           </div>
 
           {/* Variations */}
@@ -151,12 +239,16 @@ function ProdutoPage() {
                     <button
                       key={s.label}
                       type="button"
+                      aria-pressed={variants.size === s.label}
                       onClick={() => setVariants((v) => ({ ...v, size: s.label }))}
                       className={`rounded-full border px-4 py-1.5 text-xs font-bold ${
-                        variants.size === s.label ? "border-terracotta bg-terracotta text-primary-foreground" : "bg-card"
+                        variants.size === s.label
+                          ? "border-terracotta bg-terracotta text-primary-foreground"
+                          : "bg-card"
                       }`}
                     >
-                      {s.label} {s.delta !== 0 ? `(${s.delta > 0 ? "+" : ""}${formatBRL(s.delta)})` : ""}
+                      {s.label}{" "}
+                      {s.delta !== 0 ? `(${s.delta > 0 ? "+" : ""}${formatBRL(s.delta)})` : ""}
                     </button>
                   ))}
                 </div>
@@ -171,12 +263,16 @@ function ProdutoPage() {
                     <button
                       key={c.label}
                       type="button"
+                      aria-pressed={variants.color === c.label}
                       onClick={() => setVariants((v) => ({ ...v, color: c.label }))}
                       className={`rounded-full border px-4 py-1.5 text-xs font-bold ${
-                        variants.color === c.label ? "border-terracotta bg-terracotta text-primary-foreground" : "bg-card"
+                        variants.color === c.label
+                          ? "border-terracotta bg-terracotta text-primary-foreground"
+                          : "bg-card"
                       }`}
                     >
-                      {c.label}
+                      {c.label}{" "}
+                      {c.delta !== 0 ? `(${c.delta > 0 ? "+" : ""}${formatBRL(c.delta)})` : ""}
                     </button>
                   ))}
                 </div>
@@ -191,7 +287,10 @@ function ProdutoPage() {
                   onChange={(e) => setVariants((v) => ({ ...v, keyring: e.target.checked }))}
                   className="accent-terracotta"
                 />
-                Com argola de chaveiro {product.options.keyring > 0 ? `(+${formatBRL(product.options.keyring)})` : "(Grátis)"}
+                Com argola de chaveiro{" "}
+                {product.options.keyring > 0
+                  ? `(+${formatBRL(product.options.keyring)})`
+                  : "(Grátis)"}
               </label>
             )}
           </div>
@@ -199,11 +298,24 @@ function ProdutoPage() {
           {/* Qty + Add */}
           <div className="mt-6 flex items-center gap-3">
             <div className="inline-flex items-center rounded-full border bg-card">
-              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3 py-2 font-bold">
+              <button
+                type="button"
+                aria-label="Diminuir quantidade"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="px-3 py-2 font-bold"
+              >
                 -
               </button>
-              <span className="px-3 text-sm font-bold">{qty}</span>
-              <button type="button" onClick={() => setQty((q) => q + 1)} className="px-3 py-2 font-bold">
+              <span className="px-3 text-sm font-bold" aria-label={`Quantidade ${qty}`}>
+                {qty}
+              </span>
+              <button
+                type="button"
+                aria-label="Aumentar quantidade"
+                disabled={qty >= maxQty}
+                onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                className="px-3 py-2 font-bold disabled:opacity-40"
+              >
                 +
               </button>
             </div>
@@ -214,62 +326,33 @@ function ProdutoPage() {
               onClick={handleAdd}
             >
               <ShoppingBag className="mr-2 h-4 w-4" />
-              {isCustomClosed ? "Encomendas fechadas" : isOutOfStock ? "Esgotado" : "Adicionar ao carrinho"}
+              {isCustomClosed
+                ? "Encomendas fechadas no momento"
+                : isOutOfStock
+                  ? "Esgotado"
+                  : "Adicionar ao carrinho"}
             </Button>
           </div>
 
-          {/* CEP Shipping Calculator */}
-          <div className="mt-6 rounded-2xl border bg-card p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold">
-              <Truck className="h-4 w-4 text-terracotta" /> Calcular frete por CEP
-            </p>
-            <div className="flex gap-2">
-              <Input
-                value={cep}
-                onChange={(e) => setCep(e.target.value)}
-                placeholder="00000-000"
-                maxLength={9}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  if (cep.replace(/\D/g, "").length < 8) {
-                    toast.error("Digite um CEP válido com 8 dígitos.");
-                    return;
-                  }
-                  setQuotes(calculateShippingOptions(cep, price * qty, settings.free_shipping_threshold));
-                }}
-              >
-                Calcular
-              </Button>
-            </div>
-            {quotes.length > 0 && (
-              <ul className="mt-3 space-y-1.5 text-xs">
-                {quotes.map((q) => (
-                  <li key={q.id} className="flex justify-between">
-                    <span>
-                      <strong>{q.label}</strong> ({q.days})
-                    </span>
-                    <span className="font-bold text-terracotta">{q.price === 0 ? "Grátis" : formatBRL(q.price)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <p className="mt-6 rounded-2xl bg-secondary/60 p-4 text-xs">
+            O frete e o pagamento (Pix) são combinados no WhatsApp 💬 — ao finalizar a cestinha, a
+            Ana confirma valores e prazo com você.
+          </p>
 
           {/* Accordions */}
           <Accordion type="single" collapsible className="mt-6">
             <AccordionItem value="cuidados">
               <AccordionTrigger>Cuidados com seu amigurumi</AccordionTrigger>
               <AccordionContent className="text-sm text-muted-foreground">
-                Lavar à mão em água fria ou morna com sabão neutro. Não torcer, não usar alvejante e secar sempre à sombra sobre uma superfície plana.
+                Lavar à mão em água fria ou morna com sabão neutro. Não torcer, não usar alvejante e
+                secar sempre à sombra sobre uma superfície plana.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="trocas">
               <AccordionTrigger>Política de trocas</AccordionTrigger>
               <AccordionContent className="text-sm text-muted-foreground">
-                Peças a pronta entrega podem ser trocadas em até 7 dias após o recebimento. Peças personalizadas não têm troca, exceto em caso de defeito.
+                Peças a pronta entrega podem ser trocadas em até 7 dias após o recebimento. Peças
+                personalizadas não têm troca, exceto em caso de defeito.
               </AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -295,7 +378,11 @@ function ProdutoPage() {
           onClick={handleAdd}
         >
           <ShoppingBag className="mr-2 h-4 w-4" />
-          {formatBRL(price * qty)} • Adicionar ao carrinho
+          {isCustomClosed
+            ? "Encomendas fechadas no momento"
+            : isOutOfStock
+              ? "Esgotado"
+              : `${formatBRL(price * Math.min(qty, maxQty))} • Adicionar ao carrinho`}
         </Button>
       </div>
     </div>
